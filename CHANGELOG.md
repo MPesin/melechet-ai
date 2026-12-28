@@ -3,6 +3,14 @@
 Versions follow semantic versioning. While the major version is 0, minor
 versions may change the API.
 
+## 0.39.2
+
+- One command installs Melechet AI, and updates it: `curl -fsSL
+  https://raw.githubusercontent.com/MPesin/melechet-ai/main/install.sh | bash`.
+- `install.sh` stops when Melechet AI is already installed in another folder,
+  or when databases of an earlier installation have lost their `.env`, instead
+  of starting a second copy over them.
+
 ## 0.39.1
 
 - The README shows the app in use, in GIFs recorded from the app itself by

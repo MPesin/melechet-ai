@@ -21,16 +21,15 @@ disk space, and an API key from
 subscription is not an API key and cannot be used.
 
 ```
-git clone https://github.com/MPesin/melechet-ai.git
-cd melechet-ai
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/MPesin/melechet-ai/main/install.sh | bash
 ```
 
-The script installs Docker if it is missing (on Ubuntu and Debian; on other
-systems [install Docker Engine](https://docs.docker.com/engine/install/)
-first), builds and starts the app, and asks for the email address and
-password you want to sign in with. It says what it needs `sudo` for before it
-uses it. The first build takes several minutes.
+The script downloads the project to `~/melechet-ai`, installs Docker if it is
+missing (on Ubuntu and Debian; on other systems
+[install Docker Engine](https://docs.docker.com/engine/install/) first), builds
+and starts the app, and asks for the email address and password you want to
+sign in with. It says what it needs `sudo` for before it uses it. The first
+build takes several minutes.
 
 Then:
 
@@ -46,11 +45,11 @@ Agents themselves run in separate containers without that access. The
 [security model](#security-model) has the details. The app listens on your
 computer only; nothing is reachable from another one.
 
-| To | Run, in the `melechet-ai` folder |
+| To | Run, in the `~/melechet-ai` folder |
 |---|---|
 | Stop it | `docker compose down` |
 | Start it | `docker compose up -d` |
-| Update it | `git pull && ./install.sh` |
+| Update it | The install command again, or `git pull && ./install.sh` |
 | Check it | `scripts/verify.sh` |
 | Back it up | `sudo scripts/backup.sh /path/to/backups`, and keep a copy of `/etc/melechet-ai/master.key` and `.env` elsewhere |
 | Choose a new password | `docker compose exec orchestrator orchestrator account password you@example.com` |
@@ -61,9 +60,16 @@ Settings are in `.env`, each explained there. After a change, run
 `docker compose up -d`.
 
 <details>
-<summary>Installing by hand</summary>
+<summary>Reading the script first, or installing by hand</summary>
 
-With Docker Engine, its Compose plugin and your user in the `docker` group:
+```
+git clone https://github.com/MPesin/melechet-ai.git
+cd melechet-ai
+less install.sh
+./install.sh
+```
+
+By hand, instead of the script, with Docker Engine, its Compose plugin and your user in the `docker` group:
 
 ```
 scripts/init-env.sh                        # .env, with fresh passwords
