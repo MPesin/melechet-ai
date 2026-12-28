@@ -3,6 +3,12 @@
 Versions follow semantic versioning. While the major version is 0, minor
 versions may change the API.
 
+## 0.39.6
+
+- Pages no longer show "Could not load" for a moment when an agent starts. The
+  browser drops its requests when Docker adds the agent's network; the app now
+  repeats a read that was cut off.
+
 ## 0.39.5
 
 - `install.sh` works with Docker Desktop, for macOS, and inside WSL2 on

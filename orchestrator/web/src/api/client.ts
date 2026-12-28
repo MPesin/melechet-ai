@@ -57,7 +57,30 @@ const signedOut: Middleware = {
   },
 };
 
-const client = createClient<paths>({ baseUrl: API_BASE, credentials: "same-origin" });
+/** How long to wait before each new try of a read that was cut off, in ms. */
+const RETRY_AFTER = [200, 1000];
+
+/**
+ * Chrome drops the requests under way whenever a network appears on the
+ * computer, and every agent run gets a Docker network of its own. A read that
+ * was cut off is therefore tried again before anyone is told. A change is
+ * not: it may have reached the server.
+ */
+async function steadyFetch(request: Request): Promise<Response> {
+  if (request.method !== "GET") return fetch(request);
+  for (const wait of RETRY_AFTER) {
+    try {
+      const r = await fetch(request.clone());
+      // The answer can be cut off half way too, so take all of it here.
+      return r.body && r.status !== 204 ? new Response(await r.arrayBuffer(), r) : r;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+  return fetch(request);
+}
+
+const client = createClient<paths>({ baseUrl: API_BASE, credentials: "same-origin", fetch: steadyFetch });
 client.use(jsonBody, signedOut);
 
 function errorText(error: unknown, response: Response): string {
