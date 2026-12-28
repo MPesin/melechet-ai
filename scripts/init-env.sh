@@ -12,4 +12,4 @@ while IFS= read -r line; do
 	*) printf '%s\n' "$line" ;;
 	esac
 done <.env.example >.env
-echo "Wrote .env (mode 600). Fill in the domains, ACME_EMAIL and SMTP settings."
+echo "Wrote .env (mode 600). Next: sudo scripts/setup-host.sh"

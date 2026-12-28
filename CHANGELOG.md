@@ -3,6 +3,13 @@
 Versions follow semantic versioning. While the major version is 0, minor
 versions may change the API.
 
+## 0.39.3
+
+- `.env` holds only what a home installation uses. The settings for a public
+  address, email, Google sign-in and sign-up are explained in
+  `docs/server.md`, to be added when they are needed. A `.env` that exists
+  keeps working as it is.
+
 ## 0.39.2
 
 - One command installs Melechet AI, and updates it: `curl -fsSL
