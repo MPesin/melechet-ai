@@ -14,8 +14,9 @@ Anthropic or OpenAI, and you pay that company directly for it.
 
 ## Install
 
-You need a computer with Linux, about 4 GB of free memory and 10 GB of free
-disk space, and an API key from
+You need [Docker](https://docs.docker.com/get-started/get-docker/) on Linux,
+macOS or Windows, about 4 GB of free memory and 10 GB of free disk space, and an
+API key from
 [Anthropic](https://platform.claude.com/settings/keys) or
 [OpenAI](https://platform.openai.com/api-keys). A Claude or ChatGPT
 subscription is not an API key and cannot be used.
@@ -24,12 +25,20 @@ subscription is not an API key and cannot be used.
 curl -fsSL https://raw.githubusercontent.com/MPesin/melechet-ai/main/install.sh | bash
 ```
 
-The script downloads the project to `~/melechet-ai`, installs Docker if it is
-missing (on Ubuntu and Debian; on other systems
-[install Docker Engine](https://docs.docker.com/engine/install/) first), builds
-and starts the app. It asks which port the app should use, and for the email
-address and password you want to sign in with. It says what it needs `sudo` for before it uses it. The first
-build takes several minutes.
+| On | First |
+|---|---|
+| **Linux** | Nothing on Ubuntu and Debian, where the script installs Docker if it is missing. Elsewhere, install [Docker Engine](https://docs.docker.com/engine/install/) |
+| **macOS** | Install and start [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) |
+| **Windows** | Run `wsl --install` in PowerShell, open Ubuntu from the Start menu, and paste the command there. The script installs Docker inside it |
+
+The script downloads the project to `~/melechet-ai`, then builds and starts the
+app. It asks which port the app should use, and for the email address and
+password you want to sign in with. It says what it needs `sudo` for before it
+uses it. The first build takes several minutes.
+
+The installation is tested on Ubuntu and Debian. macOS and Windows are new and
+not yet tried on real machines:
+[tell us](https://github.com/MPesin/melechet-ai/issues) how it went.
 
 Then:
 
@@ -53,10 +62,10 @@ computer only; nothing is reachable from another one.
 | Start it | `docker compose up -d` |
 | Update it | The install command again, or `git pull && ./install.sh` |
 | Check it | `scripts/verify.sh` |
-| Back it up | `sudo scripts/backup.sh /path/to/backups`, and keep a copy of `/etc/melechet-ai/master.key` and `.env` elsewhere |
+| Back it up | `sudo scripts/backup.sh /path/to/backups` (macOS: without `sudo`), and keep a copy of `.env` and of the key it names in `MASTER_KEY_FILE` elsewhere |
 | Choose a new password | `docker compose exec orchestrator orchestrator account password you@example.com` |
 | Use a project with Git | `scripts/trust-certificate.sh` once, then the project's **Code** section |
-| Remove it and **everything it stored** | `docker compose down -v`, then delete `/var/lib/melechet-ai`, `/etc/melechet-ai` and the folder |
+| Remove it and **everything it stored** | `docker compose down -v`, then delete the folder, and the two that `.env` names in `DATA_DIR` and `MASTER_KEY_FILE` |
 
 Settings are in `.env`, each explained there. After a change, run
 `docker compose up -d`. To move the app to another port, for example, change
@@ -72,7 +81,7 @@ less install.sh
 ./install.sh
 ```
 
-By hand, instead of the script, with Docker Engine, its Compose plugin and your user in the `docker` group:
+By hand, instead of the script, on Linux, with Docker Engine, its Compose plugin and your user in the `docker` group:
 
 ```
 scripts/init-env.sh                        # .env, with fresh passwords

@@ -57,6 +57,26 @@ choose_ports() {
 	HTTP_PORT="${HTTP_PORT:-$(free_port 8766 "$HTTPS_PORT")}"
 }
 
+# home_setup FOLDER does for Docker Desktop what scripts/setup-host.sh does for
+# Docker Engine, without sudo: everything is in a folder of yours.
+home_setup() {
+	local home="$1" socket=/var/run/docker.sock found
+	mkdir -p "$home/data/projects" "$home/data/work"
+	chmod 700 "$home"
+	# The app starts containers that use its folders, by the same path. Try that.
+	echo works >"$home/data/probe"
+	found="$(docker run --rm -v $socket:$socket docker:cli docker run --rm -v "$home/data:/probe" alpine:3 cat /probe/probe </dev/null 2>/dev/null || true)"
+	rm -f "$home/data/probe"
+	[ "$found" = works ] || stop "Containers started by the app cannot see $home here. On Windows, turn off Docker Desktop's integration with this Linux, and run this again: it then installs Docker inside it. On a Mac, allow your home folder in Docker Desktop: Settings, Resources, File sharing."
+	if [ ! -s "$home/master.key" ]; then
+		(umask 077 && openssl rand -base64 32 >"$home/master.key")
+		echo "Created the encryption key $home/master.key. Keep a copy of it somewhere safe."
+	fi
+	DATA_DIR="$home/data" MASTER_KEY_FILE="$home/master.key" \
+		DOCKER_GID="$(docker run --rm -v $socket:$socket alpine:3 stat -c %g $socket </dev/null)" \
+		scripts/init-env.sh >/dev/null
+}
+
 # only_copy FOLDER stops when Melechet AI is installed in another folder: two
 # copies would share their containers and databases, and neither would work.
 only_copy() {
@@ -90,7 +110,10 @@ download() {
 
 # Everything is in functions, so that a download cut short does nothing.
 main() {
-	[ "$(uname -s)" = Linux ] || stop "Melechet AI runs on Linux. On another system, install it in a Linux virtual machine."
+	case "$(uname -s)" in
+	Linux | Darwin) ;;
+	*) stop "On Windows, run this inside WSL2: open Ubuntu from the Start menu (install it with: wsl --install), and paste the command there." ;;
+	esac
 	[ "$(id -u)" -ne 0 ] || stop "Run this as yourself, without sudo. It asks for sudo when it needs it."
 
 	here="$(dirname "${BASH_SOURCE[0]:-}")"
@@ -104,12 +127,14 @@ main() {
 	# --- Docker ---
 	if ! command -v docker >/dev/null; then
 		say "Docker is not installed."
+		[ "$(uname -s)" != Darwin ] || stop "Install Docker Desktop (https://docs.docker.com/desktop/setup/install/mac-install/), start it, then run this again."
 		command -v apt-get >/dev/null || stop "Install Docker Engine with its Compose plugin (https://docs.docker.com/engine/install/), then run this again."
 		yes "Install it now from Docker's own package repository (uses sudo)?" || stop "Install Docker, then run this again."
 		sudo scripts/install-docker.sh </dev/null
 	fi
 	docker compose version >/dev/null 2>&1 || stop "Docker's Compose plugin is missing: https://docs.docker.com/compose/install/linux/"
 	if ! docker info >/dev/null 2>&1; then
+		[ "$(uname -s)" != Darwin ] || stop "Docker is not running. Start Docker Desktop, then run this again."
 		sudo docker info >/dev/null 2>&1 || stop "Docker is not running. Start it (sudo systemctl start docker), then run this again."
 		me="$(id -un)"
 		if ! id -nG "$me" | grep -qw docker; then
@@ -123,9 +148,15 @@ main() {
 		fi
 		stop "Your user is in the docker group from your next login. Log out and in again, then run this again."
 	fi
-	# The app starts its agents' containers through this socket.
-	if [ ! -S /var/run/docker.sock ] || docker info --format '{{.SecurityOptions}}' | grep -q rootless || ! getent group docker >/dev/null; then
-		stop "This needs the ordinary Docker Engine, not Docker Desktop or rootless Docker: https://docs.docker.com/engine/install/"
+	if docker info --format '{{.SecurityOptions}}' | grep -q rootless; then
+		stop "This does not work with rootless Docker, which cannot give the app the access it needs."
+	fi
+	# Docker Desktop runs containers in a virtual machine, which sees your home
+	# folder but not the system's folders, and takes care of who owns the files.
+	desktop=""
+	case "$(uname -s) $(docker info --format '{{.OperatingSystem}}')" in Darwin* | *"Docker Desktop"*) desktop=1 ;; esac
+	if [ -z "$desktop" ] && ! getent group docker >/dev/null; then
+		stop "This computer has no docker group. Create it (sudo groupadd docker), restart Docker, then run this again."
 	fi
 
 	only_copy "$PWD"
@@ -135,10 +166,16 @@ main() {
 
 	# --- Settings, data folder, encryption key ---
 	if [ ! -e .env ]; then
-		say "Creating the settings, the data folder and the encryption key (uses sudo)."
 		choose_ports
-		HTTP_PORT="$HTTP_PORT" HTTPS_PORT="$HTTPS_PORT" scripts/init-env.sh >/dev/null # as you, so that the file is yours
-		sudo scripts/setup-host.sh </dev/null
+		export HTTP_PORT HTTPS_PORT
+		if [ -n "$desktop" ]; then
+			say "Creating the settings, the data folder and the encryption key, in $HOME/.melechet-ai."
+			home_setup "$HOME/.melechet-ai"
+		else
+			say "Creating the settings, the data folder and the encryption key (uses sudo)."
+			scripts/init-env.sh >/dev/null # as you, so that the file is yours
+			sudo scripts/setup-host.sh </dev/null
+		fi
 	fi
 	unset HTTP_PORT HTTPS_PORT # from here on .env decides
 	[ -r .env ] || stop "You cannot read .env. Make it yours with: sudo chown $(id -un) .env"
@@ -170,7 +207,7 @@ main() {
 		read -r -p "Your name: " name || true
 		tty=(); [ -t 0 ] || tty=(-T)
 		for try in 1 2 3; do
-			if docker compose exec "${tty[@]}" orchestrator orchestrator account add "$email" "$name"; then break; fi
+			if docker compose exec ${tty[@]+"${tty[@]}"} orchestrator orchestrator account add "$email" "$name"; then break; fi
 			[ "$try" -lt 3 ] && [ -t 0 ] || stop "No account was made. Run this again to try once more."
 		done
 	fi

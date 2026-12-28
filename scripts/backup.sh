@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes a backup of everything people's work lives in: both databases, the
 # project repositories and work directories. Run on the server, from the
-# project root, as root.
+# project root, as root (on a Mac, as yourself).
 #
 #   scripts/backup.sh /path/to/backups        # writes backup-YYYYmmdd-HHMMSS/ there
 #   COMPOSE_PROJECT=ap-test ENV_FILE=/var/lib/melechet-ai-test/.env scripts/backup.sh /tmp/b
@@ -25,7 +25,6 @@
 # Restoring has not been rehearsed on the development machine: try it on a
 # spare machine before you rely on it.
 set -euo pipefail
-[ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
 dest="${1:?where to write the backup}"
 cd "$(dirname "$0")/.."
 envf="${ENV_FILE:-.env}"
@@ -33,6 +32,7 @@ project="${COMPOSE_PROJECT:-melechet-ai}"
 [ -r "$envf" ] || { echo "cannot read $envf" >&2; exit 1; }
 data_dir="$(sed -n 's/^DATA_DIR=//p' "$envf" | tail -1 | tr -d '"'"'"'"')"
 [ -d "$data_dir" ] || { echo "DATA_DIR in $envf is not a directory: '$data_dir'" >&2; exit 1; }
+[ -r "$data_dir/projects" ] && [ -w "$data_dir" ] || [ "$(id -u)" -eq 0 ] || { echo "run as root: $data_dir is not yours" >&2; exit 1; }
 out="$dest/backup-$(date -u +%Y%m%d-%H%M%S)"
 umask 077
 mkdir -p "$out"
@@ -47,6 +47,6 @@ done
 # tar exits 1 when a file changed while it was read, which is normal while
 # agents work; only a worse failure stops the backup.
 tar -C "$data_dir" -czf "$out/data.tar.gz" projects work || [ $? -eq 1 ]
-( cd "$out" && sha256sum ./* >SHA256SUMS )
+( cd "$out" && if command -v sha256sum >/dev/null; then sha256sum ./*; else shasum -a 256 ./*; fi >SHA256SUMS )
 du -sh "$out" | cut -f1 | xargs -I{} echo "backup written: $out ({})"
 echo "remember: the master key is not in it"

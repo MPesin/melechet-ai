@@ -3,6 +3,13 @@
 Versions follow semantic versioning. While the major version is 0, minor
 versions may change the API.
 
+## 0.39.5
+
+- `install.sh` works with Docker Desktop, for macOS, and inside WSL2 on
+  Windows. With Docker Desktop everything is kept in `~/.melechet-ai` and no
+  `sudo` is needed. Not yet tried on a real Mac or Windows computer.
+- `scripts/verify.sh` and `scripts/backup.sh` no longer need Linux-only tools.
+
 ## 0.39.4
 
 - `install.sh` asks which port the app should use, and offers one that is

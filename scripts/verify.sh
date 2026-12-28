@@ -47,7 +47,7 @@ for d in "$APP_DOMAIN"; do
 done
 if [ "$local_mode" -eq 1 ]; then
 	check "Caddy is not reachable from outside (bound to 127.0.0.1 only)" sh -c \
-		"! ss -Hltn | awk '{print \$4}' | grep -E ':($HTTP_PORT|$HTTPS_PORT)\$' | grep -qv '^127\.0\.0\.1:'"
+		"docker compose ps caddy --format '{{range .Publishers}}{{if .PublishedPort}}{{.URL}} {{end}}{{end}}' | grep -qx '\(127\.0\.0\.1 *\)\{1,\}'"
 else
 	for d in "$APP_DOMAIN"; do
 		check "https://$d sends HSTS" sh -c "curl -sI -m 10 https://$d/ | grep -qi '^strict-transport-security: max-age=31536000'"
