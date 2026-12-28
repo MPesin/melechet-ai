@@ -30,6 +30,33 @@ need() { # need TOOL...: stops, or installs with the person's consent, what is m
 	sudo apt-get install -y -qq "${missing[@]}" </dev/null >/dev/null
 }
 
+in_use() { (: <"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+free_port() { # free_port FIRST [NOT_THIS]: the first port from FIRST that nothing uses
+	local port="$1"
+	while in_use "$port" || [ "$port" = "${2:-}" ]; do port=$((port + 1)); done
+	echo "$port"
+}
+
+# choose_ports asks where the app should be, unless HTTPS_PORT says so
+# (curl … | HTTPS_PORT=9443 bash). The second port only sends http://
+# addresses on to the first.
+choose_ports() {
+	local usual answer
+	usual="$(free_port 8767)"
+	while [ -z "${HTTPS_PORT:-}" ]; do
+		read -r -p "Port for the app, at https://localhost:PORT [$usual]: " answer || true
+		answer="${answer:-$usual}"
+		if ! [[ "$answer" =~ ^[1-9][0-9]{0,4}$ ]] || [ "$answer" -gt 65535 ]; then
+			echo "A port is a number from 1 to 65535."
+		elif in_use "$answer"; then
+			echo "Something else on this computer uses port $answer."
+		else
+			HTTPS_PORT="$answer"
+		fi
+	done
+	HTTP_PORT="${HTTP_PORT:-$(free_port 8766 "$HTTPS_PORT")}"
+}
+
 # only_copy FOLDER stops when Melechet AI is installed in another folder: two
 # copies would share their containers and databases, and neither would work.
 only_copy() {
@@ -109,9 +136,11 @@ main() {
 	# --- Settings, data folder, encryption key ---
 	if [ ! -e .env ]; then
 		say "Creating the settings, the data folder and the encryption key (uses sudo)."
-		scripts/init-env.sh >/dev/null # as you, so that the file is yours
+		choose_ports
+		HTTP_PORT="$HTTP_PORT" HTTPS_PORT="$HTTPS_PORT" scripts/init-env.sh >/dev/null # as you, so that the file is yours
 		sudo scripts/setup-host.sh </dev/null
 	fi
+	unset HTTP_PORT HTTPS_PORT # from here on .env decides
 	[ -r .env ] || stop "You cannot read .env. Make it yours with: sudo chown $(id -un) .env"
 	if [ -z "$(setting DOCKER_GID)" ]; then
 		stop "The setup is not finished. Run: sudo scripts/setup-host.sh   and then this again."

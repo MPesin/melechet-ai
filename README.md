@@ -27,14 +27,16 @@ curl -fsSL https://raw.githubusercontent.com/MPesin/melechet-ai/main/install.sh 
 The script downloads the project to `~/melechet-ai`, installs Docker if it is
 missing (on Ubuntu and Debian; on other systems
 [install Docker Engine](https://docs.docker.com/engine/install/) first), builds
-and starts the app, and asks for the email address and password you want to
-sign in with. It says what it needs `sudo` for before it uses it. The first
+and starts the app. It asks which port the app should use, and for the email
+address and password you want to sign in with. It says what it needs `sudo` for before it uses it. The first
 build takes several minutes.
 
 Then:
 
-1. Open <https://localhost:8767>. The browser warns about the certificate the
-   first time, because your own computer made it. Accept it.
+1. On the same computer, open the address the script shows at the end. It is
+   `https://localhost:` followed by the port you chose, 8767 if you pressed
+   Enter. The browser warns about the certificate the first time, because your
+   own computer made it. Accept it.
 2. Open **Settings** and save your API key.
 3. Create a project and write what you want done. **Tutorials**, in the menu,
    explains every page.
@@ -57,7 +59,8 @@ computer only; nothing is reachable from another one.
 | Remove it and **everything it stored** | `docker compose down -v`, then delete `/var/lib/melechet-ai`, `/etc/melechet-ai` and the folder |
 
 Settings are in `.env`, each explained there. After a change, run
-`docker compose up -d`.
+`docker compose up -d`. To move the app to another port, for example, change
+`HTTPS_PORT`.
 
 <details>
 <summary>Reading the script first, or installing by hand</summary>

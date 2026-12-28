@@ -30,7 +30,7 @@ The first push replaces the empty project's own first commit, which is why its c
 You can go on working on your copy while the team works on theirs. `git pull melechet main` gets what they finished, and `git push melechet HEAD:main` sends your commits. A push goes straight into the project: no agent reviews it, and work under way is merged on top of it. If the project has work you do not have, the push is refused until you pull.
 
 ## Trust the certificate
-When Melechet AI runs on your own computer, its address (`https://localhost:8767`) has a certificate made by that computer, which Git does not know. The first time, Git stops with a message about a certificate. In the folder where you installed Melechet AI, run `scripts/trust-certificate.sh` once. It makes Git trust this one address and nothing else.
+When Melechet AI runs on your own computer, its address (`https://localhost:` and a port) has a certificate made by that computer, which Git does not know. The first time, Git stops with a message about a certificate. In the folder where you installed Melechet AI, run `scripts/trust-certificate.sh` once. It makes Git trust this one address and nothing else.
 
 ## Who can do what
 Everyone in the project can take the code out. Only its owner can push. See [People in a project](/tutorials/people).

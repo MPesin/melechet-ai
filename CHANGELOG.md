@@ -3,6 +3,12 @@
 Versions follow semantic versioning. While the major version is 0, minor
 versions may change the API.
 
+## 0.39.4
+
+- `install.sh` asks which port the app should use, and offers one that is
+  free. `curl … | HTTPS_PORT=9443 bash` answers it in advance.
+- The README tells you to open the address the script shows, not a fixed one.
+
 ## 0.39.3
 
 - `.env` holds only what a home installation uses. The settings for a public
