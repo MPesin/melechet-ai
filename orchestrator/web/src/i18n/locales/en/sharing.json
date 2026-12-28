@@ -30,12 +30,17 @@
     "intro": "What other people chose to share with you from their projects. Each is the version they shared; you cannot see anything else of the project.",
     "emptyTitle": "Nothing is shared with you",
     "emptyBody": "When someone shares a file or document with your email address, it appears here.",
-    "from": "{{name}}, from the project {{project}}"
+    "from": "{{name}}, from the project {{project}}",
+    "open": "Open"
   },
   "project": {
     "title": "Shared outside the project",
     "hint": "Everything this project shares now, with people and through links. Only you see this list.",
     "emptyTitle": "Nothing is shared",
     "fromTicket": "from #{{number}} ·"
+  },
+  "file": {
+    "title": "Shared file",
+    "sharedWith": "Shared with {{app}}"
   }
 }

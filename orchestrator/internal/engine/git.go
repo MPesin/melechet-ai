@@ -18,6 +18,7 @@ import (
 	"unicode/utf8"
 
 	"melechetai/internal/store"
+	"melechetai/internal/view"
 )
 
 // platformEmail marks the commits the platform makes itself.
@@ -227,14 +228,14 @@ func (e *Engine) mergedFiles(ctx context.Context, projectID, head string, save f
 		}
 		content := ""
 		if n, _ := strconv.Atoi(size); n > maxDeliverableBytes {
-			content = fmt.Sprintf("(This file is %d KB, too large to show here. It is in the project repository.)", n/1024)
+			content = view.TooLargeNote(n)
 		} else {
 			raw, err := exec.CommandContext(ctx, "git", "-C", repo, "show", "main:"+path).Output()
 			if err != nil {
 				continue
 			}
 			if !utf8.Valid(raw) || bytes.IndexByte(raw, 0) >= 0 {
-				content = fmt.Sprintf("(Binary file, %d bytes. It is in the project repository.)", len(raw))
+				content = view.BinaryNote(len(raw))
 			} else {
 				content = string(raw)
 			}
@@ -245,9 +246,6 @@ func (e *Engine) mergedFiles(ctx context.Context, projectID, head string, save f
 	}
 	return nil
 }
-
-// maxFileBytes bounds a file served to the customer straight from the repository.
-const maxFileBytes = 50 << 20
 
 // ErrTooLarge is returned for a file too large to serve.
 var ErrTooLarge = errors.New("file too large")
@@ -260,7 +258,7 @@ func (e *Engine) File(ctx context.Context, projectID, path string) ([]byte, erro
 	if err != nil {
 		return nil, store.ErrNotFound
 	}
-	if n, _ := strconv.Atoi(size); n > maxFileBytes {
+	if n, _ := strconv.Atoi(size); n > view.MaxFileBytes {
 		return nil, ErrTooLarge
 	}
 	raw, err := exec.CommandContext(ctx, "git", "-C", repo, "show", "main:"+path).Output()

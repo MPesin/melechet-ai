@@ -2,10 +2,10 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"os/exec"
 	"regexp"
 	"strconv"
-	"strings"
 	"time"
 
 	"melechetai/internal/secure"
@@ -66,7 +66,9 @@ func (e *Engine) ShareArtifact(ctx context.Context, artifactID string, in ShareI
 		if err != nil {
 			return share, "", store.ErrNotFound
 		}
-		if _, err := e.FileAt(ctx, a.ProjectID, sha, a.Name); err != nil {
+		if _, err := e.FileAt(ctx, a.ProjectID, sha, a.Name); errors.Is(err, ErrTooLarge) {
+			return share, "", invalid("this file is larger than %d MB, too large to share", view.MaxFileBytes>>20)
+		} else if err != nil {
 			return share, "", invalid("this file is no longer in the project, so it cannot be shared")
 		}
 		n.CommitSHA = sha
@@ -115,10 +117,10 @@ func ValidShareDays(days int) error {
 }
 
 // fileIsText reports whether a file artifact holds the file's own text. A
-// PDF, and a file too large or not text, hold only a note in its place.
+// PDF or a picture, and a file too large or not text, hold only a note in its place.
 func fileIsText(a store.ArtifactRef) bool {
-	return view.MediaType("file", a.Name) == "" &&
-		!strings.HasPrefix(a.Content, "(Binary file, ") && !strings.HasPrefix(a.Content, "(This file is ")
+	note, _ := view.NotShown("file", a.Content)
+	return view.MediaType("file", a.Name) == "" && note == ""
 }
 
 var commitSHA = regexp.MustCompile(`^[0-9a-f]{40,64}$`)
@@ -133,7 +135,7 @@ func (e *Engine) FileAt(ctx context.Context, projectID, sha, path string) ([]byt
 	if err != nil {
 		return nil, store.ErrNotFound
 	}
-	if n, _ := strconv.Atoi(size); n > maxFileBytes {
+	if n, _ := strconv.Atoi(size); n > view.MaxFileBytes {
 		return nil, ErrTooLarge
 	}
 	raw, err := exec.CommandContext(ctx, "git", "-C", repo, "show", sha+":"+path).Output()

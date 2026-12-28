@@ -34,6 +34,8 @@ const PATHS = {
   // Files: a page (HTML, opens as a page), a document (PDF) and text (source).
   filePage: "M4 5.5h16v13H4zM4 9.5h16",
   fileDocument: "M7 3h7l4 4v14H7zM14 3v4h4",
+  fileImage: "M4 5h16v14H4zM4 16.5l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9v.01",
+  fileFont: "M5 19 12 5l7 14M7.5 14h9",
   fileText: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
 } as const;
 

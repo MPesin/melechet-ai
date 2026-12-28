@@ -155,14 +155,33 @@ func TestFailureNamesTheFailedTaskAndItsLastRun(t *testing.T) {
 	}
 }
 
-func TestOnlyPDFFilesCarryAMediaType(t *testing.T) {
-	for name, want := range map[string]string{"docs/cv.pdf": "application/pdf", "docs/CV.PDF": "application/pdf", "index.html": "", "pdf": "", "notes.pdf.txt": ""} {
+func TestFilesThatAreNotTextCarryAMediaType(t *testing.T) {
+	for name, want := range map[string]string{"docs/cv.pdf": "application/pdf", "docs/CV.PDF": "application/pdf", "logo.PNG": "image/png", "a/photo.jpeg": "image/jpeg", "Rubik.ttf": "font/ttf", "x.woff2": "font/woff2", "logo.svg": "", "png": "", "index.html": "", "pdf": "", "notes.pdf.txt": ""} {
 		if got := MediaType("file", name); got != want {
 			t.Errorf("MediaType(file, %s) = %q, want %q", name, got, want)
 		}
 	}
 	if got := MediaType("review", "T1 review of report.pdf"); got != "" {
 		t.Errorf("a working document got media type %q", got)
+	}
+}
+
+func TestNotesInPlaceOfAFileAreReadBack(t *testing.T) {
+	for _, c := range []struct {
+		kind, content string
+		reason        api.ArtifactNotShown
+		size          int64
+	}{
+		{"file", BinaryNote(1234), api.Binary, 1234},
+		{"file", TooLargeNote(3 << 20), api.TooLarge, 3 << 20},
+		{"file", TooLargeNote(MaxFileBytes + 2048), api.TooLargeToSend, MaxFileBytes + 2048},
+		{"file", "(Binary file, or so it says)", "", 0},
+		{"file", BinaryNote(5) + "\nand more text", "", 0},
+		{"story", BinaryNote(5), "", 0},
+	} {
+		if reason, size := NotShown(c.kind, c.content); reason != c.reason || size != c.size {
+			t.Errorf("NotShown(%s, %q) = %q, %d, want %q, %d", c.kind, c.content, reason, size, c.reason, c.size)
+		}
 	}
 }
 

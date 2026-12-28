@@ -19,8 +19,10 @@ function isDocument(a: Artifact): boolean {
   return isHtml(a.name) || isPdf(a);
 }
 
-/** The icon that says what opening an artifact shows: a page, a document, or text. */
-export function artifactMark(a: Artifact): "filePage" | "fileDocument" | "fileText" {
+/** The icon that says what opening an artifact shows: a page, a document, a picture, a font, or text. */
+export function artifactMark(a: Artifact): "filePage" | "fileDocument" | "fileImage" | "fileFont" | "fileText" {
+  if (a.media_type?.startsWith("image/") || /\.svg$/i.test(a.name)) return "fileImage";
+  if (a.media_type?.startsWith("font/")) return "fileFont";
   return isPdf(a) ? "fileDocument" : isHtml(a.name) ? "filePage" : "fileText";
 }
 

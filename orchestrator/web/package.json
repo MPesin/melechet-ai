@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "highlight.js": "^11.13.0",
     "i18next": "^27.2.9",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",

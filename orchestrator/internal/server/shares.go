@@ -182,24 +182,45 @@ func (s *Server) sendShare(w http.ResponseWriter, r *http.Request, sh store.Shar
 	sendFile(w, name, raw, inApp)
 }
 
-// sendFile sends bytes an agent wrote. They are always a download, so
-// nothing an agent wrote runs as a page of this site; a PDF may be shown in
-// place, and only inside this site's own pages.
-func sendFile(w http.ResponseWriter, name string, raw []byte, pdfInline bool) {
+// sendFile sends bytes an agent wrote. They are a download, so nothing an
+// agent wrote runs as a page of this site. With inPlace, a PDF and a picture
+// carry their type, so that this site's own pages can show them; what they
+// are is read from the bytes, not from the name.
+func sendFile(w http.ResponseWriter, name string, raw []byte, inPlace bool) {
 	h := w.Header()
 	disposition := "attachment"
 	h.Set("Content-Type", "application/octet-stream")
-	if pdfInline && view.MediaType("file", name) == "application/pdf" && bytes.HasPrefix(raw, []byte("%PDF-")) {
-		disposition = "inline"
-		h.Set("Content-Type", "application/pdf")
-		h.Set("X-Frame-Options", "SAMEORIGIN")
-		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'")
+	if inPlace {
+		switch declared := view.MediaType("file", name); {
+		case declared == "application/pdf" && bytes.HasPrefix(raw, []byte("%PDF-")):
+			disposition = "inline"
+			h.Set("Content-Type", "application/pdf")
+			h.Set("X-Frame-Options", "SAMEORIGIN")
+			h.Set("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'")
+		case strings.HasPrefix(declared, "image/") && pictureType(raw) != "":
+			disposition = "inline"
+			h.Set("Content-Type", pictureType(raw))
+			h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+		}
 	}
 	h.Set("Content-Disposition", mime.FormatMediaType(disposition, map[string]string{"filename": path.Base(name)}))
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Cache-Control", "private, no-store")
 	h.Set("Content-Length", strconv.Itoa(len(raw)))
 	w.Write(raw)
+}
+
+// pictureType is the type of a picture that cannot hold a script, from its
+// first bytes, or "" for anything else.
+func pictureType(raw []byte) string {
+	if len(raw) >= 12 && string(raw[4:12]) == "ftypavif" {
+		return "image/avif"
+	}
+	switch t := http.DetectContentType(raw); t {
+	case "image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/x-icon":
+		return t
+	}
+	return ""
 }
 
 // --- the public link ---
@@ -223,7 +244,9 @@ func clientAddr(r *http.Request) string {
 	return addr
 }
 
-// PublicShare serves a shared link to anyone who holds it. No session is
+// PublicShare serves a shared link to anyone who holds it: a page that shows
+// the file to a browser, the file itself to anything else, such as curl.
+// Under /file it is always the file, for that page to show. No session is
 // read: a link gives what it was made for and nothing else. Every failure
 // reads the same, so a link that was revoked or never existed cannot be told
 // from one another.
@@ -231,6 +254,7 @@ func (s *Server) PublicShare(w http.ResponseWriter, r *http.Request) {
 	h := w.Header()
 	h.Set("X-Robots-Tag", "noindex, nofollow")
 	h.Set("Referrer-Policy", "no-referrer")
+	h.Set("Vary", "Accept")
 	gone := func() {
 		if !s.links.allow(clientAddr(r)) {
 			http.Error(w, "Too many requests. Try again in a minute.", http.StatusTooManyRequests)
@@ -253,11 +277,16 @@ func (s *Server) PublicShare(w http.ResponseWriter, r *http.Request) {
 		gone()
 		return
 	}
+	forPage := strings.HasSuffix(r.URL.Path, "/file")
+	if !forPage && strings.Contains(r.Header.Get("Accept"), "text/html") {
+		s.webApp(w)
+		return
+	}
 	name := sh.Name
 	if sh.Kind != "file" {
 		name += ".md"
 	}
-	sendFile(w, name, raw, false)
+	sendFile(w, name, raw, forPage)
 }
 
 var _ = uuid.Nil

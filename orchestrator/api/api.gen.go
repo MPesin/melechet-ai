@@ -74,9 +74,11 @@ const (
 	Valid       ApiKeyStatus = "valid"
 )
 
-// Defines values for ArtifactMediaType.
+// Defines values for ArtifactNotShown.
 const (
-	Applicationpdf ArtifactMediaType = "application/pdf"
+	Binary         ArtifactNotShown = "binary"
+	TooLarge       ArtifactNotShown = "too_large"
+	TooLargeToSend ArtifactNotShown = "too_large_to_send"
 )
 
 // Defines values for BriefStatus.
@@ -480,13 +482,19 @@ type Artifact struct {
 	// Kind file for something the agents produced (name is its path, content its text), or a working document: story, plan, handoff, review, security or integration
 	Kind string `json:"kind"`
 
-	// MediaType Set for a file that is not text. Its content field holds only a note; show the file itself from /artifacts/{id}/file.
-	MediaType *ArtifactMediaType `json:"media_type,omitempty"`
-	Name      string             `json:"name"`
+	// MediaType Set for a file shown as what it is: a PDF (application/pdf), a picture (image/…) or a font (font/…). Its content field holds only a note; show the file itself from /artifacts/{id}/file.
+	MediaType *string `json:"media_type,omitempty"`
+	Name      string  `json:"name"`
+
+	// NotShown Set when content holds only a note instead of the file's text: the file is not text, it is too large to show as text, or it is so large that /artifacts/{id}/file does not send it either and it has to be fetched with Git.
+	NotShown *ArtifactNotShown `json:"not_shown,omitempty"`
 
 	// ScheduleId For a file a schedule run made
 	ScheduleId   *openapi_types.UUID `json:"schedule_id,omitempty"`
 	ScheduleName *string             `json:"schedule_name,omitempty"`
+
+	// Size The file's size in bytes, roughly for a large file. Set together with not_shown.
+	Size *int64 `json:"size,omitempty"`
 
 	// Supporting True for files that support the work rather than being its result: tests, fixtures, scripts and dotfiles. Clients list these separately.
 	Supporting bool    `json:"supporting"`
@@ -496,8 +504,8 @@ type Artifact struct {
 	TicketId *openapi_types.UUID `json:"ticket_id,omitempty"`
 }
 
-// ArtifactMediaType Set for a file that is not text. Its content field holds only a note; show the file itself from /artifacts/{id}/file.
-type ArtifactMediaType string
+// ArtifactNotShown Set when content holds only a note instead of the file's text: the file is not text, it is too large to show as text, or it is so large that /artifacts/{id}/file does not send it either and it has to be fetched with Git.
+type ArtifactNotShown string
 
 // AuthOptions defines model for AuthOptions.
 type AuthOptions struct {
@@ -1344,7 +1352,7 @@ type Share struct {
 	// Kind The artifact's kind: file, or a working document such as story or plan.
 	Kind string `json:"kind"`
 
-	// MediaType Set for a file that is not text
+	// MediaType Set for a PDF, a picture or a font, as on Artifact.
 	MediaType *string `json:"media_type,omitempty"`
 
 	// Mode user: one named person, who opens it signed in. link: anyone who holds the link, without signing in.

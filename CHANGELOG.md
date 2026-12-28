@@ -3,6 +3,20 @@
 Versions follow semantic versioning. While the major version is 0, minor
 versions may change the API.
 
+## 0.40.0
+
+- Files open as what they are: pictures, fonts (a sample in every script the
+  font has), Markdown, CSV and TSV as a table, JSON indented, and code with
+  line numbers and colours. **Source** shows the plain text.
+- A message says when a file is too large to show, to colour or to send, or
+  when only the first rows of a table are shown. **Download** now gives the
+  real file for one that is not text, instead of a note about it.
+- A shared link opens a page that shows the file, with **Download**. Anything
+  but a browser, such as `curl`, still gets the file itself. **Shared with
+  me** has **Open**.
+- API: artifacts have `not_shown` and `size`, and `media_type` also names
+  pictures and fonts.
+
 ## 0.39.6
 
 - Pages no longer show "Could not load" for a moment when an agent starts. The

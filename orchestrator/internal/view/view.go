@@ -5,6 +5,7 @@ package view
 import (
 	"melechetai/internal/schedule"
 	"encoding/json"
+	"fmt"
 	"path"
 	"regexp"
 	"slices"
@@ -494,22 +495,74 @@ func Decision(d store.Decision) api.Decision {
 		Decision: d.Decision, Rationale: d.Rationale, Alternatives: d.Alternatives, CreatedAt: d.CreatedAt}
 }
 
+// mediaTypes are the files shown as what they are, from their bytes, rather
+// than from text: a document, a picture, a font. An SVG is text.
+var mediaTypes = map[string]string{
+	".pdf": "application/pdf",
+	".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
+	".avif": "image/avif", ".bmp": "image/bmp", ".ico": "image/x-icon",
+	".ttf": "font/ttf", ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2",
+}
+
 // MediaType names the type of a file artifact whose content is not text, or
 // "" for one shown from its content.
 func MediaType(kind, name string) string {
-	if kind == "file" && strings.EqualFold(path.Ext(name), ".pdf") {
-		return "application/pdf"
+	if kind != "file" {
+		return ""
 	}
-	return ""
+	return mediaTypes[strings.ToLower(path.Ext(name))]
+}
+
+// MaxFileBytes is the largest file sent to a person straight from the repository.
+const MaxFileBytes = 50 << 20
+
+// BinaryNote and TooLargeNote stand in an artifact's content for a file whose
+// text is not kept. NotShown reads them back.
+func BinaryNote(size int) string {
+	return fmt.Sprintf("(Binary file, %d bytes. It is in the project repository.)", size)
+}
+
+func TooLargeNote(size int) string {
+	return fmt.Sprintf("(This file is %d KB, too large to show here. It is in the project repository.)", size/1024)
+}
+
+var note = regexp.MustCompile(`^\((?:Binary file, (\d+) bytes\.|This file is (\d+) KB, too large to show here\.) It is in the project repository\.\)$`)
+
+// NotShown says why a file artifact's content is only a note, and the size of
+// the file in bytes; "" when the content is the file's own text.
+func NotShown(kind, content string) (reason api.ArtifactNotShown, size int64) {
+	if kind != "file" {
+		return "", 0
+	}
+	m := note.FindStringSubmatch(content)
+	if m == nil {
+		return "", 0
+	}
+	reason = api.Binary
+	if m[1] != "" {
+		size, _ = strconv.ParseInt(m[1], 10, 64)
+	} else {
+		reason = api.TooLarge
+		size, _ = strconv.ParseInt(m[2], 10, 64)
+		size *= 1024
+	}
+	if size > MaxFileBytes {
+		reason = api.TooLargeToSend
+	}
+	return reason, size
 }
 
 func Artifact(a store.Artifact) api.Artifact {
-	var media *api.ArtifactMediaType
+	var media *string
 	if m := MediaType(a.Kind, a.Name); m != "" {
-		v := api.ArtifactMediaType(m)
-		media = &v
+		media = &m
 	}
-	return api.Artifact{MediaType: media, Supporting: a.Kind == "file" && Supporting(a.Name), Id: ID(a.ID), TicketId: optID(a.TicketID), ScheduleId: optID(a.ScheduleID), ScheduleName: a.ScheduleName, TaskKey: a.TaskKey, Kind: a.Kind, Name: a.Name, Content: a.Content, CreatedAt: a.CreatedAt}
+	var notShown *api.ArtifactNotShown
+	var size *int64
+	if why, n := NotShown(a.Kind, a.Content); why != "" {
+		notShown, size = &why, &n
+	}
+	return api.Artifact{MediaType: media, NotShown: notShown, Size: size, Supporting: a.Kind == "file" && Supporting(a.Name), Id: ID(a.ID), TicketId: optID(a.TicketID), ScheduleId: optID(a.ScheduleID), ScheduleName: a.ScheduleName, TaskKey: a.TaskKey, Kind: a.Kind, Name: a.Name, Content: a.Content, CreatedAt: a.CreatedAt}
 }
 
 func Notification(n store.Notification) api.Notification {

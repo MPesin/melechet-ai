@@ -23,6 +23,7 @@ import { SchedulePage } from "./pages/SchedulePage";
 import { ScheduleRunPage } from "./pages/ScheduleRunPage";
 import { SchedulesPage } from "./pages/SchedulesPage";
 import { TicketPage } from "./pages/TicketPage";
+import { PublicFilePage, SharedWithMeFilePage } from "./pages/SharedFilePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { EmailLinkPage, SignInPage } from "./pages/SignInPage";
 import { AdminPage } from "./components/Accounts";
@@ -54,14 +55,15 @@ function useUser(): User {
 
 /**
  * One data router (pages may hold a navigation with useBlocker while they
- * have unsaved input). An email link's pages answer whether or not someone
- * is signed in; everything else is behind the session gate.
+ * have unsaved input). An email link's pages and a shared link's answer
+ * whether or not someone is signed in; everything else is behind the session gate.
  */
 const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       <Route path="account/welcome" element={<EmailLinkRoute />} />
       <Route path="account/reset" element={<EmailLinkRoute />} />
+      <Route path="s/:token" element={<PublicFilePage />} />
       <Route element={<SessionGate />}>
         <Route element={<LayoutRoute />}>
           <Route index element={<ProjectsPage />} />
@@ -79,6 +81,7 @@ const router = createBrowserRouter(
           <Route path="tutorials/:id" element={<TutorialPage />} />
           <Route path="settings" element={<SettingsRoute />} />
           <Route path="shared" element={<SharedWithMePage />} />
+          <Route path="shared/:id" element={<SharedWithMeFilePage />} />
           <Route path="admin" element={<AdminRoute />} />
           <Route path="*" element={<NotFound />} />
         </Route>

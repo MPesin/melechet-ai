@@ -324,6 +324,34 @@ function withHeadingIds(blocks: Block[]): Block[] {
   });
 }
 
+/**
+ * A file's Markdown, read as files are written: a paragraph wrapped over
+ * several lines is one line, and a picture, which is not loaded, is its
+ * description.
+ */
+function asFile(blocks: Block[]): Block[] {
+  const text = (s: string) => s.replace(/!\[([^\]\n]*)\]\([^)\n]*\)/g, (_, alt: string) => (alt.trim() ? `*${alt.trim()}*` : ""));
+  return blocks.map((b) => {
+    switch (b.t) {
+      case "p":
+        return { ...b, text: text(b.text.replace(/\\?\n/g, " ")) };
+      case "h":
+        return { ...b, text: text(b.text) };
+      case "quote":
+        return { ...b, children: asFile(b.children) };
+      case "list":
+        return { ...b, items: b.items.map(asFile) };
+      default:
+        return b;
+    }
+  });
+}
+
+/** A Markdown file as React elements. */
+export function markdownFile(text: string): ReactNode[] {
+  return renderBlocks(asFile(parse(text)), asText);
+}
+
 /** Markdown text as React elements. With headingIds, top-level headings get ids that markdownHeadings links to. */
 export function markdown(text: string, renderText: TextRenderer = asText, headingIds = false): ReactNode[] {
   const blocks = parse(text);

@@ -80,7 +80,7 @@
     "label": "Artifact {{name}}",
     "fromTicket": "from #{{number}}",
     "fromSchedule": "from the schedule {{name}}",
-    "page": "Page",
+    "page": "Preview",
     "source": "Source",
     "openInNewTab": "Open in a new tab",
     "download": "Download",
@@ -307,5 +307,39 @@
     "linkedin": "LinkedIn",
     "website": "Website: {{site}}",
     "rights": "© {{year}} {{name}}. Open source under the Apache License 2.0."
+  },
+  "preview": {
+    "plain": "This file is large ({{size}}), so it is shown as plain text, without colours or formatting.",
+    "rows": "This table is long: these are the first {{shown}} of its {{all}} rows. Press Source or Download to see all of it.",
+    "pixels": "{{width}} × {{height}} pixels",
+    "emptyFile": "This file is empty.",
+    "failed": {
+      "title": "This file cannot be shown.",
+      "body": "It may be damaged, removed from the project, or something other than its name says. Download it to look at it with another program."
+    },
+    "missing": {
+      "binary": {
+        "title": "There is no preview for this kind of file.",
+        "body": "It is not text ({{size}}). Download it to open it with another program."
+      },
+      "too_large": {
+        "title": "This file is too large to show here.",
+        "body": "It is {{size}}, and a preview shows up to 1 MB of text. Download it to read all of it."
+      },
+      "too_large_to_send": {
+        "title": "This file is too large to show or download here.",
+        "body": "It is {{size}}, and the most the app sends is 50 MB. Get it with the rest of the project's files, from Code on the project page."
+      }
+    },
+    "font": {
+      "latin": "The quick brown fox jumps over the lazy dog",
+      "hebrew": "דג סקרן שט בים מאוכזב ולפתע מצא חברה",
+      "cyrillic": "Съешь ещё этих мягких французских булок",
+      "greek": "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία",
+      "arabic": "نص حكيم له سر قاطع وذو شأن عظيم",
+      "digits": "0123456789 !?&@%()",
+      "noLetters": "This font has no letters to show.",
+      "noLettersBody": "It may hold only icons or signs. Download it to look at it with another program."
+    }
   }
 }

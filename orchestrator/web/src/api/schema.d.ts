@@ -1382,7 +1382,7 @@ export interface paths {
         /** @description Who this artifact is shared with, and its links, that still give access. Only the project's owner may ask. */
         get: operations["listArtifactShares"];
         put?: never;
-        /** @description Share an artifact outside its project: with a person who has an account, or through a link anyone holding it can open without signing in. Only the project's owner may. What is shared is the artifact as it is now, as the owner sees it: text as a copy, a file that is not text (a PDF) at its current commit. Later changes in the project do not change what was shared. Sharing the same artifact with the same person again returns the share there is. For a link, the response carries its address in `url`; it is shown this once and cannot be read again. */
+        /** @description Share an artifact outside its project: with a person who has an account, or through a link anyone holding it can open without signing in. Only the project's owner may. What is shared is the artifact as it is now, as the owner sees it: text as a copy, a file that is not text (a PDF, a picture) at its current commit. Later changes in the project do not change what was shared. Sharing the same artifact with the same person again returns the share there is. For a link, the response carries its address in `url`; it is shown this once and cannot be read again. */
         post: operations["createArtifactShare"];
         delete?: never;
         options?: never;
@@ -1418,7 +1418,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description What was shared, for the person it was shared with or whoever shared it. A download; a PDF is shown in place. */
+        /** @description What was shared, for the person it was shared with or whoever shared it. A download; a PDF or a picture is sent to be shown in place. */
         get: operations["getShareFile"];
         put?: never;
         post?: never;
@@ -1454,7 +1454,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description The bytes of a file artifact as it is on the project's main branch now. A PDF is sent to be shown in place; any other file is sent as a download. Use it for artifacts that carry a media_type, whose content field does not hold the file. */
+        /** @description The bytes of a file artifact as it is on the project's main branch now. A PDF or a picture is sent to be shown in place; any other file is sent as a download. Use it for artifacts that carry a media_type, whose content field does not hold the file. */
         get: operations["getArtifactFile"];
         put?: never;
         post?: never;
@@ -2526,11 +2526,18 @@ export interface components {
             kind: string;
             name: string;
             content: string;
+            /** @description Set for a file shown as what it is: a PDF (application/pdf), a picture (image/…) or a font (font/…). Its content field holds only a note; show the file itself from /artifacts/{id}/file. */
+            media_type?: string;
             /**
-             * @description Set for a file that is not text. Its content field holds only a note; show the file itself from /artifacts/{id}/file.
+             * @description Set when content holds only a note instead of the file's text: the file is not text, it is too large to show as text, or it is so large that /artifacts/{id}/file does not send it either and it has to be fetched with Git.
              * @enum {string}
              */
-            media_type?: "application/pdf";
+            not_shown?: "binary" | "too_large" | "too_large_to_send";
+            /**
+             * Format: int64
+             * @description The file's size in bytes, roughly for a large file. Set together with not_shown.
+             */
+            size?: number;
             /** @description True for files that support the work rather than being its result: tests, fixtures, scripts and dotfiles. Clients list these separately. */
             supporting: boolean;
             /** Format: date-time */
@@ -2563,7 +2570,7 @@ export interface components {
             /** @description The ticket the artifact came from, for the owner. Documents of different tickets have the same names. */
             ticket_number?: number;
             mode: components["schemas"]["ShareMode"];
-            /** @description Set for a file that is not text */
+            /** @description Set for a PDF, a picture or a font, as on Artifact. */
             media_type?: string;
             shared_with?: components["schemas"]["Person"];
             /** @description Who shared it */
@@ -5353,6 +5360,7 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                    "image/*": string;
                     "application/octet-stream": string;
                 };
             };

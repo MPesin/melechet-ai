@@ -67,7 +67,7 @@ const RETRY_AFTER = [200, 1000];
  * not: it may have reached the server.
  */
 async function steadyFetch(request: Request): Promise<Response> {
-  if (request.method !== "GET") return fetch(request);
+  if (request.method !== "GET" && request.method !== "HEAD") return fetch(request);
   for (const wait of RETRY_AFTER) {
     try {
       const r = await fetch(request.clone());
@@ -95,6 +95,18 @@ function errorText(error: unknown, response: Response): string {
   return response.statusText
     ? i18n.t("errors.requestFailedText", { status: response.status, statusText: response.statusText })
     : i18n.t("errors.requestFailed", { status: response.status });
+}
+
+/** A file's bytes, or with HEAD only what its headers say, for a preview. */
+export async function fetchFile(url: string, method: "GET" | "HEAD" = "GET"): Promise<Response> {
+  let r: Response;
+  try {
+    r = await steadyFetch(new Request(url, { method, credentials: "same-origin" }));
+  } catch {
+    throw new ApiError(i18n.t("errors.unreachable"), 0);
+  }
+  if (!r.ok) throw new ApiError(errorText(undefined, r), r.status);
+  return r;
 }
 
 type Result<T> = { data?: T; error?: unknown; response: Response };

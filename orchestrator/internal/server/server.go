@@ -130,6 +130,18 @@ func (s *Server) guard(next http.Handler) http.Handler {
 	})
 }
 
+// webApp sends the web app's page, which shows what its address names.
+func (s *Server) webApp(w http.ResponseWriter) {
+	index, err := fs.ReadFile(web.Dist, "dist/index.html")
+	if err != nil {
+		http.Error(w, "the web app is not built into this binary", http.StatusNotFound)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Write(index)
+}
+
 // Handler returns the public handler: sign-in, the versioned API, and the web app.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -145,6 +157,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("/api/v1/auth/", authMux)
 	// A shared link: the one thing besides signing in served without a session.
 	mux.HandleFunc("GET /s/{token}", s.PublicShare)
+	mux.HandleFunc("GET /s/{token}/file", s.PublicShare)
 
 	// A project's code, for git clients, which sign in with a token of their own.
 	mux.HandleFunc("GET /git/{projectId}/{name}/info/refs", s.gitRefs)
@@ -170,14 +183,7 @@ func (s *Server) Handler() http.Handler {
 			return
 		}
 		// Any other path is a client-side route: serve the app shell.
-		index, err := fs.ReadFile(dist, "index.html")
-		if err != nil {
-			http.Error(w, "the web app is not built into this binary", http.StatusNotFound)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-cache")
-		w.Write(index)
+		s.webApp(w)
 	})
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

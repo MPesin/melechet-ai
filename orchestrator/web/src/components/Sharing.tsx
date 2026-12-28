@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { api, API_BASE } from "../api/client";
 import type { Artifact, Share } from "../api/types";
 import { useQuery } from "../hooks/useQuery";
@@ -229,11 +230,9 @@ export function SharedWithMePage() {
                 {t("page.from", { name: s.shared_by, project: s.project_name })} <RelTime ts={s.created_at} />
               </div>
             </div>
-            {s.media_type === "application/pdf" && (
-              <a className="btn btn-small" href={shareFileUrl(s)} target="_blank" rel="noreferrer">
-                {t("common:artifact.openInNewTab")}
-              </a>
-            )}
+            <Link className="btn btn-small" to={`/shared/${s.id}`}>
+              {t("page.open")}
+            </Link>
             <a className="btn btn-small" href={shareFileUrl(s)} download>
               {t("common:artifact.download")}
             </a>

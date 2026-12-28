@@ -49,6 +49,17 @@ export function formatCount(n: number): string {
     : cached("compact", (lng) => new Intl.NumberFormat(lng, { notation: "compact", maximumFractionDigits: 1 })).format(n);
 }
 
+/** A file's size: "812 bytes", "3.4 MB". */
+export function formatSize(bytes: number): string {
+  const [n, unit] = bytes < 1000 ? [bytes, "byte"] : bytes < 1_000_000 ? [bytes / 1000, "kilobyte"] : [bytes / 1_000_000, "megabyte"];
+  return new Intl.NumberFormat(locale(), {
+    style: "unit",
+    unit,
+    unitDisplay: unit === "byte" ? "long" : "short",
+    maximumFractionDigits: n < 10 && unit !== "byte" ? 1 : 0,
+  }).format(n);
+}
+
 /** A ratio (0–1) as a percentage. */
 export function formatPercent(ratio: number): string {
   if (ratio === 0) return cached("pct0", (lng) => new Intl.NumberFormat(lng, { style: "percent" })).format(0);

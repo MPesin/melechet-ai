@@ -854,7 +854,7 @@ paths:
         account, or through a link anyone holding it can open without signing
         in. Only the project's owner may. What is shared is the artifact as it
         is now, as the owner sees it: text as a copy, a file that is not text
-        (a PDF) at its current commit. Later changes in the project do not
+        (a PDF, a picture) at its current commit. Later changes in the project do not
         change what was shared. Sharing the same artifact with the same person
         again returns the share there is. For a
         link, the response carries its address in `url`; it is shown this
@@ -878,7 +878,7 @@ paths:
     parameters: [ { name: shareId, in: path, required: true, schema: { type: string, format: uuid } } ]
     get:
       operationId: getShareFile
-      description: What was shared, for the person it was shared with or whoever shared it. A download; a PDF is shown in place.
+      description: What was shared, for the person it was shared with or whoever shared it. A download; a PDF or a picture is sent to be shown in place.
       responses:
         "200": { description: The content, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
         "404": { $ref: "#/components/responses/Error" }
@@ -892,12 +892,13 @@ paths:
     parameters: [ { $ref: "#/components/parameters/artifactId" } ]
     get:
       operationId: getArtifactFile
-      description: The bytes of a file artifact as it is on the project's main branch now. A PDF is sent to be shown in place; any other file is sent as a download. Use it for artifacts that carry a media_type, whose content field does not hold the file.
+      description: The bytes of a file artifact as it is on the project's main branch now. A PDF or a picture is sent to be shown in place; any other file is sent as a download. Use it for artifacts that carry a media_type, whose content field does not hold the file.
       responses:
         "200":
           description: The file
           content:
             application/pdf: { schema: { type: string, format: binary } }
+            image/*: { schema: { type: string, format: binary } }
             application/octet-stream: { schema: { type: string, format: binary } }
         "404": { $ref: "#/components/responses/Error" }
   /runs/{runId}:
@@ -1737,7 +1738,9 @@ components:
         kind: { type: string, description: "file for something the agents produced (name is its path, content its text), or a working document: story, plan, handoff, review, security or integration" }
         name: { type: string }
         content: { type: string }
-        media_type: { type: string, enum: [application/pdf], description: "Set for a file that is not text. Its content field holds only a note; show the file itself from /artifacts/{id}/file." }
+        media_type: { type: string, description: "Set for a file shown as what it is: a PDF (application/pdf), a picture (image/…) or a font (font/…). Its content field holds only a note; show the file itself from /artifacts/{id}/file." }
+        not_shown: { type: string, enum: [binary, too_large, too_large_to_send], x-enum-varnames: [Binary, TooLarge, TooLargeToSend], description: "Set when content holds only a note instead of the file's text: the file is not text, it is too large to show as text, or it is so large that /artifacts/{id}/file does not send it either and it has to be fetched with Git." }
+        size: { type: integer, format: int64, description: "The file's size in bytes, roughly for a large file. Set together with not_shown." }
         supporting: { type: boolean, description: "True for files that support the work rather than being its result: tests, fixtures, scripts and dotfiles. Clients list these separately." }
         created_at: { type: string, format: date-time }
     ShareMode:
@@ -1767,7 +1770,7 @@ components:
         project_name: { type: string }
         ticket_number: { type: integer, description: "The ticket the artifact came from, for the owner. Documents of different tickets have the same names." }
         mode: { $ref: "#/components/schemas/ShareMode" }
-        media_type: { type: string, description: Set for a file that is not text, as on Artifact. }
+        media_type: { type: string, description: "Set for a PDF, a picture or a font, as on Artifact." }
         shared_with: { $ref: "#/components/schemas/Person" }
         shared_by: { type: string, description: Who shared it, for the person it was shared with. }
         url: { type: string, description: "For a link, its address. Present only in the response that created it." }

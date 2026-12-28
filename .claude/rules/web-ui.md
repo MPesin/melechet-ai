@@ -56,6 +56,14 @@ consistent.
 - Agent names use `.agent-name` (a colour dot; the name keeps its context's
   colour).
 
+## Showing files
+
+- A file is shown by `FilePreview`, in the side panel and on a shared page;
+  `lib/preview.ts` decides how from its name and `media_type`. Files are
+  written by agents, so nothing in one may run: no HTML from a file reaches the
+  page except the highlighter's escaped output.
+- When size changes what is shown, say so on the preview.
+
 ## Text and build
 
 - Every user-facing string comes from `src/i18n/locales/en/<namespace>.json`

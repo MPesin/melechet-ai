@@ -2,22 +2,27 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Artifact } from "../api/types";
-import { download, fileUrl, isHtml, isPdf } from "../lib/artifacts";
+import { download, fileUrl, isPdf } from "../lib/artifacts";
+import { FilePreview, textOf, type PreviewFile } from "./FilePreview";
 import { useProjectScope } from "./ProjectScope";
 import { ShareControls } from "./Sharing";
 import { SidePanel } from "./SidePanel";
 
-/**
- * The artifact being viewed. HTML is shown as a page in a fully sandboxed
- * frame: no scripts, no access to this site, and it inherits this site's
- * content policy, so it cannot load anything from the network. A PDF is
- * shown by the browser's own viewer, straight from the API.
- */
+/** The artifact being viewed, beside the page. */
 export function ArtifactPanel({ artifact, onClose }: { artifact: Artifact; onClose: () => void }) {
   const { t } = useTranslation(["common", "sharing"]);
   const scope = useProjectScope();
-  const html = isHtml(artifact.name);
-  const pdf = isPdf(artifact);
+  const file: PreviewFile = {
+    id: artifact.id,
+    name: artifact.name,
+    document: artifact.kind !== "file",
+    media: artifact.media_type,
+    src: fileUrl(artifact),
+    text: artifact.content,
+    missing: artifact.not_shown,
+    size: artifact.size,
+  };
+  const { hasText, hasSource } = textOf(file);
   const [source, setSource] = useState(false);
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -66,21 +71,17 @@ export function ArtifactPanel({ artifact, onClose }: { artifact: Artifact; onClo
       }
       actions={
         <>
-          {html && (
+          {hasSource && (
             <button type="button" className="btn btn-small" aria-pressed={source} onClick={() => setSource((v) => !v)}>
               {source ? t("artifact.page") : t("artifact.source")}
             </button>
           )}
-          {pdf ? (
-            <>
-              <a className="btn btn-small" href={fileUrl(artifact)} target="_blank" rel="noreferrer">
-                {t("artifact.openInNewTab")}
-              </a>
-              <a className="btn btn-small" href={fileUrl(artifact)} download={artifact.name.split("/").pop()}>
-                {t("artifact.download")}
-              </a>
-            </>
-          ) : (
+          {isPdf(artifact) && artifact.not_shown !== "too_large_to_send" && (
+            <a className="btn btn-small" href={file.src} target="_blank" rel="noreferrer">
+              {t("artifact.openInNewTab")}
+            </a>
+          )}
+          {hasText ? (
             <>
               <button type="button" className="btn btn-small" onClick={() => void copy()}>
                 {copied ? t("artifact.copied") : t("artifact.copy")}
@@ -89,6 +90,12 @@ export function ArtifactPanel({ artifact, onClose }: { artifact: Artifact; onClo
                 {t("artifact.download")}
               </button>
             </>
+          ) : (
+            artifact.not_shown !== "too_large_to_send" && (
+              <a className="btn btn-small" href={file.src} download={artifact.name.split("/").pop()}>
+                {t("artifact.download")}
+              </a>
+            )
           )}
           {mayShare && (
             <button type="button" className="btn btn-small" aria-pressed={sharing} onClick={() => setSharing((v) => !v)}>
@@ -103,18 +110,7 @@ export function ArtifactPanel({ artifact, onClose }: { artifact: Artifact; onClo
     >
       {sharing && mayShare && <ShareControls artifact={artifact} />}
       <div className="artifact-body" ref={body}>
-        {pdf ? (
-          <iframe key={artifact.id} title={artifact.name} src={fileUrl(artifact)} />
-        ) : html && !source ? (
-          <iframe
-            key={artifact.id}
-            title={artifact.name}
-            sandbox="allow-popups allow-popups-to-escape-sandbox"
-            srcDoc={artifact.content}
-          />
-        ) : (
-          <pre className="artifact-source">{artifact.content}</pre>
-        )}
+        <FilePreview file={file} source={source} />
       </div>
     </SidePanel>
   );

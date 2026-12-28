@@ -42,4 +42,16 @@ Whenever a ticket waits for you, it moves to **Needs you** and shows a card mark
 
 ## Results
 The files the team produced are listed under **Artifacts**, on the ticket and in the project sidebar. They are private to the project; its owner can share one with a person or through a link (see [Share a file or document](/tutorials/sharing)). Click one to open it beside the page. A report or document made for you to read opens as a page.
+
+What you see depends on the kind of file:
+- **Pictures** (PNG, JPG, GIF, WebP, AVIF, BMP, ICO, SVG) are shown with their size in pixels.
+- **Fonts** (TTF, OTF, WOFF, WOFF2) show a sample in each script they have letters for, and in several sizes.
+- **PDF and HTML files** open as a document or a page, and **Markdown** as formatted text.
+- **CSV and TSV files** open as a table, and **JSON** with one value on each line.
+- **Code** has line numbers and colours for its language.
+
+**Source** shows the text exactly as it is in the file. **Copy** and **Download** always give the original.
+
+A message tells you when a file's size changes what you see: a long text is shown without colours, a long table shows its first 1,000 rows, a text over 1 MB has to be downloaded, and a file over 50 MB comes only with the project's code (see [Your code](/tutorials/code)).
+
 In chats and on tickets, #4 means ticket 4 and #4/T2 means task 2 of that ticket. Both are links.

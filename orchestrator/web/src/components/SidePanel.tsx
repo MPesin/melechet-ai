@@ -104,10 +104,10 @@ export function SidePanel({
         <div className="artifact-title">{title}</div>
         <div className="artifact-actions">
           {actions}
-          <button type="button" className="icon-btn" aria-label={t("sidePanel.close")} onClick={onClose}>
-            <Icon name="close" />
-          </button>
         </div>
+        <button type="button" className="icon-btn artifact-close" aria-label={t("sidePanel.close")} onClick={onClose}>
+          <Icon name="close" />
+        </button>
       </header>
       {children}
     </aside>

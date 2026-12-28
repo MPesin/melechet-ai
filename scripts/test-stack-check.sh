@@ -323,10 +323,14 @@ linkid="$(field '["id"]')"
 linkget() { curl -s -m 20 --cacert "$home/ca.crt" -o "$tmp/link.out" -D "$tmp/link.headers" -w '%{http_code}' "$1"; }
 [ "$(linkget "$link")" = 200 ] && [ -s "$tmp/link.out" ] && ok "the link works without signing in" || bad "the link does not work: $link"
 grep -qi '^content-disposition: attachment' "$tmp/link.headers" && ok "what the link gives is a download, never a page" || bad "the link does not send a download"
+[ "$(linkget "$link/file")" = 200 ] && [ -s "$tmp/link.out" ] && ok "the page behind the link can read the file" || bad "$link/file gives nothing"
+seen="$(curl -s -m 20 --cacert "$home/ca.crt" -H 'Accept: text/html' "$link")"
+case "$seen" in *'id="root"'*) ok "a browser gets a page that shows the file" ;; *) bad "a browser got: $(head -c 100 <<<"$seen")" ;; esac
+[ "$(curl -s -m 20 --cacert "$home/ca.crt" -H 'Accept: text/html' -o /dev/null -w '%{http_code}' "${link}x")" = 404 ] && ok "a browser gets no page for a wrong link" || bad "a wrong link gave a browser a page"
 [ "$(linkget "${link}x")" = 404 ] && ok "a wrong link gives nothing" || bad "a wrong link answered"
 call "$A" DELETE "/shares/$linkid"
 expect "alice stops sharing through the link" 204
-[ "$(linkget "$link")" = 404 ] && ok "the link stops working at once" || bad "the link still works after it was stopped"
+[ "$(linkget "$link")" = 404 ] && [ "$(linkget "$link/file")" = 404 ] && ok "the link stops working at once" || bad "the link still works after it was stopped"
 # A file that is not text is shared as it was at that moment, straight from the repository.
 "$ts" psql -q -c "insert into artifacts(project_id,kind,name,content) values('$imported','file','README','(Binary file, 13 bytes. It is in the project repository.)')" >/dev/null
 call "$A" GET "/projects/$imported/artifacts"
