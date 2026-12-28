@@ -1,10 +1,17 @@
 # Melechet AI
 
-A platform you run on your own computer, where a team of AI agents works on your projects.
-You open the web app, pick a project and write what you want. Agents turn the
-request into a story, plan it, do the tasks concurrently, review and merge
-them. You approve the story and the plan, accept the result, and can watch and
-talk to the agents while they work.
+**A self-hosted AI software factory with human approval at every key step.**
+
+Melechet AI is an open-source platform that turns a plain-language request into
+reviewed, merged code. Specialised AI agents write the requirements, plan the
+work, build in parallel, and check quality and security, while people approve
+the story, the plan and the result. It runs on your own computer, with budget
+limits and support for both Anthropic and OpenAI models.
+
+You write what you want in the web app, and can watch and talk to the agents
+while they work. Work you put on a schedule is the one exception to the
+approvals: you approve it once, by creating the schedule, and from then on
+agents do it, check it and merge it by themselves.
 
 ![Asking for something, approving the story and the plan, and agents starting on the tasks](docs/images/ticket.gif)
 
