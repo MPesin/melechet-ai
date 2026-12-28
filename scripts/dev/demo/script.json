@@ -1,0 +1,232 @@
+{
+  "intake": {
+    "steps": [
+      {
+        "wait": 2500,
+        "say": "Reading the project and turning the request into a story."
+      }
+    ],
+    "output": {
+      "title": "Let customers check their order",
+      "narrative": "As a customer, I want to see for myself whether my order is ready, so that I don't have to email the bakery and wait for an answer.",
+      "acceptance_tests": [
+        "A customer sees their order's status with its number and their email address",
+        "A wrong email address shows nothing about the order",
+        "The confirmation email links to the page"
+      ]
+    }
+  },
+  "plan": {
+    "steps": [
+      {
+        "wait": 2500,
+        "say": "Splitting the story into small tasks."
+      }
+    ],
+    "output": {
+      "summary": "First the lookup, then the page and the email link side by side, because both need only the lookup.",
+      "overlaps": [],
+      "new_agents": [],
+      "tasks": [
+        {
+          "key": "T1",
+          "title": "Look up an order",
+          "description": "Find an order by its number and email address. Never reveal whether a number exists when the address does not match.",
+          "skill": "coding",
+          "agent": "builder",
+          "model_tier": "sonnet",
+          "acceptance": "A wrong address finds nothing",
+          "depends_on": [],
+          "waits_for": []
+        },
+        {
+          "key": "T2",
+          "title": "Order status page",
+          "description": "A page where a customer types their order number and email address and sees how the order is going.",
+          "skill": "coding",
+          "agent": "builder",
+          "model_tier": "sonnet",
+          "acceptance": "The page shows the status for order 1041",
+          "depends_on": [
+            "T1"
+          ],
+          "waits_for": []
+        },
+        {
+          "key": "T3",
+          "title": "Link in the confirmation email",
+          "description": "Add a link to the status page to the confirmation email, with the order number filled in.",
+          "skill": "coding",
+          "agent": "builder",
+          "model_tier": "haiku",
+          "acceptance": "The link opens the page with the number filled in",
+          "depends_on": [
+            "T1"
+          ],
+          "waits_for": []
+        }
+      ]
+    }
+  },
+  "implement:T1": {
+    "steps": [
+      {
+        "wait": 1500,
+        "say": "I'll start with the orders the shop already has."
+      },
+      {
+        "wait": 1200,
+        "tool": "Read",
+        "input": {
+          "file_path": "README.md"
+        },
+        "result": "# Corner Bakery"
+      },
+      {
+        "wait": 1500,
+        "say": "The lookup will need both the number and the email address, so guessing a number shows nothing."
+      }
+    ],
+    "files": [
+      "orders.js",
+      "orders.json"
+    ],
+    "output": {
+      "summary": "Added findOrder, which needs the order's number and the matching email address.",
+      "changes": [
+        "orders.js",
+        "orders.json"
+      ],
+      "how_to_verify": "findOrder(1041, 'sam@example.com') returns the order; another address returns null.",
+      "notes": ""
+    }
+  },
+  "implement:T2": {
+    "steps": [
+      {
+        "wait": 2500,
+        "say": "The lookup from T1 is merged. I'll build the page on top of it."
+      },
+      {
+        "wait": 2000,
+        "tool": "Read",
+        "input": {
+          "file_path": "orders.js"
+        },
+        "result": "export function findOrder(number, email) { … }"
+      },
+      {
+        "wait": 2500,
+        "say": "A form with two fields, and the answer in a status region so that screen readers announce it."
+      },
+      {
+        "wait": 2500,
+        "tool": "Write",
+        "input": {
+          "file_path": "status.html"
+        },
+        "result": "File created"
+      },
+      {
+        "wait": 2500,
+        "say": "If the address has ?order=1041, the number is filled in already. The email link in T3 uses that."
+      },
+      {
+        "wait": 3000,
+        "say": "Done. The page is ready for review."
+      }
+    ],
+    "files": [
+      "status.html"
+    ],
+    "output": {
+      "summary": "Added the status page. It fills in the order number from the link.",
+      "changes": [
+        "status.html"
+      ],
+      "how_to_verify": "Open status.html?order=1041 and enter sam@example.com.",
+      "notes": ""
+    }
+  },
+  "implement:T3": {
+    "steps": [
+      {
+        "wait": 2500,
+        "say": "Adding the link to the confirmation email."
+      },
+      {
+        "wait": 4000,
+        "tool": "Write",
+        "input": {
+          "file_path": "confirmation-email.md"
+        },
+        "result": "File created"
+      }
+    ],
+    "files": [
+      "confirmation-email.md"
+    ],
+    "output": {
+      "summary": "The confirmation email links to the status page.",
+      "changes": [
+        "confirmation-email.md"
+      ],
+      "how_to_verify": "Read confirmation-email.md.",
+      "notes": ""
+    }
+  },
+  "review": {
+    "steps": [
+      {
+        "wait": 1500,
+        "say": "Reading the change against the task."
+      }
+    ],
+    "output": {
+      "verdict": "approve",
+      "summary": "Does what the task asks, with nothing extra.",
+      "comments": []
+    }
+  },
+  "security": {
+    "steps": [
+      {
+        "wait": 1200,
+        "say": "Checking what a stranger could learn or change."
+      }
+    ],
+    "output": {
+      "verdict": "approve",
+      "summary": "Nothing is revealed without the matching email address.",
+      "comments": []
+    }
+  },
+  "accept": {
+    "steps": [
+      {
+        "wait": 2000,
+        "say": "Trying each acceptance test."
+      }
+    ],
+    "output": {
+      "tests": [
+        {
+          "test": "A customer sees their order's status with its number and their email address",
+          "result": "pass",
+          "evidence": "Order 1041 with sam@example.com shows \"Ready to collect\"."
+        },
+        {
+          "test": "A wrong email address shows nothing about the order",
+          "result": "pass",
+          "evidence": "Order 1041 with another address shows \"We found no order\"."
+        },
+        {
+          "test": "The confirmation email links to the page",
+          "result": "pass",
+          "evidence": "The email links to status.html with the order's number."
+        }
+      ],
+      "summary": "Customers can check their own order, and nobody can see another customer's."
+    }
+  }
+}

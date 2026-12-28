@@ -1,0 +1,54 @@
+{
+  "tiers": ["opus", "sonnet", "haiku"],
+  "providers": {
+    "anthropic": {
+      "lines": { "opus": "opus", "sonnet": "sonnet", "haiku": "haiku" },
+      "fallback": { "opus": "claude-opus-5-6", "sonnet": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5" },
+      "prices": {
+        "claude-opus-5-6": { "input": 4, "output": 20 },
+        "claude-opus-5-5": { "input": 4, "output": 20 },
+        "claude-opus-5": { "input": 5, "output": 25 },
+        "claude-opus-4-8": { "input": 5, "output": 25 },
+        "claude-opus-4-7": { "input": 5, "output": 25 },
+        "claude-opus-4-6": { "input": 5, "output": 25 },
+        "claude-sonnet-5-6": { "input": 2, "output": 10 },
+        "claude-sonnet-5-5": { "input": 2, "output": 10 },
+        "claude-sonnet-5": { "input": 2, "output": 10 },
+        "claude-sonnet-4-6": { "input": 3, "output": 15 },
+        "claude-haiku-5-5": { "input": 0.1, "output": 0.5 },
+        "claude-haiku-4-5": { "input": 1, "output": 5 },
+        "claude-fable-5-2": { "input": 8, "output": 40 },
+        "claude-fable-5-1": { "input": 10, "output": 50 },
+        "claude-fable-5": { "input": 10, "output": 50 },
+        "claude-mythos-5-2": { "input": 8, "output": 40 },
+        "claude-mythos-5-1": { "input": 10, "output": 50 },
+        "claude-mythos-5": { "input": 10, "output": 50 }
+      },
+      "guesses": [
+        { "match": "claude-opus*", "input": 5, "output": 25 },
+        { "match": "claude-sonnet*", "input": 3, "output": 15 },
+        { "match": "claude-haiku*", "input": 1, "output": 5 },
+        { "match": "*", "input": 10, "output": 50 }
+      ]
+    },
+    "openai": {
+      "models": "^gpt-(?P<version>(?:[5-9]|\\d{2,})(?:\\.\\d+)?)(?:-(?P<line>[a-z]+))?$",
+      "not_agents": ["audio", "chat", "image", "realtime", "search", "transcribe", "tts"],
+      "lines": { "opus": "astra", "sonnet": "sol", "haiku": "luna" },
+      "fallback": { "opus": "gpt-6.3-astra", "sonnet": "gpt-6.2-sol", "haiku": "gpt-6-luna" },
+      "prices": {
+        "gpt-6.3-astra": { "input": 8, "cached": 0.4, "cache_write": 10, "output": 40 },
+        "gpt-6.2-sol": { "input": 2, "cached": 0.1, "cache_write": 2.5, "output": 10 },
+        "gpt-6.1-terra": { "input": 1, "cached": 0.05, "cache_write": 1.25, "output": 5 },
+        "gpt-6-luna": { "input": 0.1, "cached": 0.01, "cache_write": 0.125, "output": 0.5 }
+      },
+      "guesses": [
+        { "match": "gpt-*-sol*", "input": 4, "output": 20 },
+        { "match": "gpt-*-terra*", "input": 2, "output": 10 },
+        { "match": "gpt-*-luna*", "input": 1, "output": 5 },
+        { "match": "*", "input": 10, "output": 50 }
+      ],
+      "long_context": { "above": 272000, "input_times": 2, "output_times": 1.5 }
+    }
+  }
+}

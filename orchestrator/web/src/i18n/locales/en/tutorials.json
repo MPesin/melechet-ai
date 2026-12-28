@@ -1,0 +1,12 @@
+{
+  "title": "Tutorials",
+  "intro": "How to use {{app}}, one part at a time. New here? Start with the first.",
+  "tutorial": "Tutorial",
+  "notFound": "No such tutorial",
+  "all": "All tutorials",
+  "showSections": "Show the sections of {{title}}",
+  "hideSections": "Hide the sections of {{title}}",
+  "more": "More tutorials",
+  "previous": "← {{title}}",
+  "next": "Next: {{title}} →"
+}

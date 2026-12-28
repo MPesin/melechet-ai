@@ -1,0 +1,144 @@
+{
+  "$comment": "The single source of truth for the look of the app. scripts/theme/ generates src/styles/tokens.css, public/favicon.svg, public/icons/*.png and public/manifest.webmanifest from this file and mark.json on every dev start and build, and fills the theme-color tags in index.html. Edit here, never the generated files. Keys under colors become CSS custom properties (--<key>).",
+  "name": "Mishkan · argaman and bronze",
+  "colors": {
+    "light": {
+      "bg": "#f4ecdc",
+      "surface": "#fbf6ea",
+      "surface-2": "#f1e8d6",
+      "border": "#e2d5bd",
+      "border-strong": "#cdbd9f",
+      "field-border": "#987f4f",
+      "text": "#2b2118",
+      "muted": "#6b5a48",
+      "accent": "#5b2a5e",
+      "accent-hover": "#4a2150",
+      "accent-soft": "#efe2ec",
+      "on-accent": "#ffffff",
+      "second": "#a8442a",
+      "ornament": "#8f5a33",
+      "neutral-bg": "#ece3d3",
+      "neutral-fg": "#55493f",
+      "active-bg": "#dde9f3",
+      "active-fg": "#1d5486",
+      "success-bg": "#e3efdc",
+      "success-fg": "#2f6a2c",
+      "warning-bg": "#f9ebc8",
+      "warning-fg": "#7d5200",
+      "danger-bg": "#f8dedb",
+      "danger-fg": "#a8281f",
+      "danger": "#b8322a",
+      "on-danger": "#ffffff",
+      "preview-bg": "#ffffff",
+      "backdrop": "rgb(8 10 16 / 50%)",
+      "seg-neutral": "#cdbd9f",
+      "seg-active": "#3d7ab8",
+      "seg-success": "#4b8f3f",
+      "seg-danger": "#c8463c",
+      "seg-warning": "#c8901e",
+      "shadow": "0 1px 2px rgb(16 24 40 / 6%)",
+      "shadow-pop": "0 10px 30px rgb(16 24 40 / 18%)",
+      "google-btn-bg": "#FFFFFF",
+      "google-btn-border": "#747775",
+      "google-btn-fg": "#1F1F1F"
+    },
+    "dark": {
+      "bg": "#1b1519",
+      "surface": "#241c22",
+      "surface-2": "#2d242b",
+      "border": "#3b3038",
+      "border-strong": "#54454f",
+      "field-border": "#846c7c",
+      "text": "#efe6dc",
+      "muted": "#b5a69a",
+      "accent": "#c99fd0",
+      "accent-hover": "#d9b7de",
+      "accent-soft": "#3a2440",
+      "on-accent": "#2a1030",
+      "second": "#e08a6c",
+      "ornament": "#c08a5e",
+      "neutral-bg": "#30282c",
+      "neutral-fg": "#c4b6aa",
+      "active-bg": "#162b4d",
+      "active-fg": "#8ebcff",
+      "success-bg": "#14321f",
+      "success-fg": "#7fd69c",
+      "warning-bg": "#3a2c0c",
+      "warning-fg": "#f0c060",
+      "danger-bg": "#401a18",
+      "danger-fg": "#ff9d95",
+      "danger": "#f0655d",
+      "on-danger": "#2e0b09",
+      "preview-bg": "#ffffff",
+      "backdrop": "rgb(0 0 0 / 60%)",
+      "seg-neutral": "#54454f",
+      "seg-active": "#5b9bff",
+      "seg-success": "#45b874",
+      "seg-danger": "#ee6a62",
+      "seg-warning": "#e0aa3a",
+      "shadow": "0 1px 2px rgb(0 0 0 / 40%)",
+      "shadow-pop": "0 10px 30px rgb(0 0 0 / 55%)",
+      "google-btn-bg": "#131314",
+      "google-btn-border": "#8E918F",
+      "google-btn-fg": "#E3E3E3"
+    }
+  },
+  "tokens": {
+    "radius": "10px",
+    "radius-sm": "6px",
+    "topbar-h": "60px",
+    "sidebar-w": "272px",
+    "sidebar-rail-w": "50px",
+    "content-w": "1200px",
+    "fs-xs": "0.75rem",
+    "fs-sm": "0.85rem",
+    "fs-md": "0.92rem",
+    "fs-base": "1rem",
+    "fs-lg": "1.2rem",
+    "fs-xl": "1.4rem",
+    "fs-2xl": "1.6rem",
+    "agent-dot-light": "68% 31%",
+    "agent-dot-dark": "72% 63%"
+  },
+  "fonts": {
+    "font": {
+      "family": "Rubik",
+      "fallback": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "weight": "400 600",
+      "files": {
+        "latin": "/fonts/rubik-latin.woff2",
+        "hebrew": "/fonts/rubik-hebrew.woff2"
+      }
+    },
+    "font-display": {
+      "family": "Frank Ruhl Libre",
+      "fallback": "Georgia, \"Times New Roman\", serif",
+      "weight": "500 700",
+      "files": {
+        "latin": "/fonts/frank-ruhl-libre-latin.woff2",
+        "hebrew": "/fonts/frank-ruhl-libre-hebrew.woff2"
+      }
+    },
+    "mono": {
+      "fallback": "ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", monospace"
+    }
+  },
+  "unicodeRanges": {
+    "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+    "hebrew": "U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F"
+  },
+  "$brandComment": "Colours of the logo tile and of the browser chrome, as names of light colours above.",
+  "brand": {
+    "tile": "accent",
+    "edge": "ornament",
+    "glyph": "on-accent"
+  },
+  "browser": {
+    "themeColor": {
+      "light": "surface",
+      "dark": "surface"
+    },
+    "manifestBackground": "bg",
+    "manifestTheme": "accent"
+  }
+}

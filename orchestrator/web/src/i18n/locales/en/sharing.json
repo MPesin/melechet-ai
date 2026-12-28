@@ -1,0 +1,41 @@
+{
+  "share": "Share",
+  "closeShare": "Close sharing",
+  "intro": "Only people in this project can see this. Share it with a person who is in one of your projects, by their email address, or make a link that anyone holding it can open without signing in. What you share is what you see here now: later changes in the project do not change it.",
+  "emailPlaceholder": "Email address they sign in with",
+  "emailLabel": "Email address of the person to share with",
+  "emailMissing": "Write the person's email address.",
+  "sharePerson": "Share with person",
+  "makeLink": "Make a link",
+  "linkOnce": "Copy this link now. It is not shown again.",
+  "notShared": "Not shared with anyone.",
+  "aLink": "A link",
+  "anyoneWithLink": "Anyone with the link",
+  "onePerson": "One person",
+  "stop": "Stop sharing",
+  "confirmStopLink": {
+    "title": "Stop sharing through this link?",
+    "body": "It stops working at once.",
+    "action": "Stop sharing",
+    "cancel": "Keep sharing"
+  },
+  "confirmStopPerson": {
+    "title": "Stop sharing this with {{name}}?",
+    "body": "They will no longer be able to open it.",
+    "action": "Stop sharing",
+    "cancel": "Keep sharing"
+  },
+  "page": {
+    "title": "Shared with me",
+    "intro": "What other people chose to share with you from their projects. Each is the version they shared; you cannot see anything else of the project.",
+    "emptyTitle": "Nothing is shared with you",
+    "emptyBody": "When someone shares a file or document with your email address, it appears here.",
+    "from": "{{name}}, from the project {{project}}"
+  },
+  "project": {
+    "title": "Shared outside the project",
+    "hint": "Everything this project shares now, with people and through links. Only you see this list.",
+    "emptyTitle": "Nothing is shared",
+    "fromTicket": "from #{{number}} ·"
+  }
+}

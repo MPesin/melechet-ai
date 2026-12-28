@@ -1,0 +1,59 @@
+{
+  "title": "Admin",
+  "signup": {
+    "title": "New accounts",
+    "hint": "While sign-up is open, a person without an account can create one: with their email address (they confirm it through a link we email them) or with Google. While it is closed, only people who already have an account get in. Your own account and other accounts can also be made on the server with orchestrator account add.",
+    "open": "Sign-up is open",
+    "closed": "Sign-up is closed",
+    "openIt": "Open sign-up",
+    "close": "Close sign-up",
+    "confirmOpen": {
+      "title": "Open sign-up?",
+      "body": "Anyone who can reach this platform can create an account and run agents on this server with their own API key.",
+      "action": "Open sign-up",
+      "cancel": "Keep it closed"
+    },
+    "googleOnly": "Email isn't set up, so new people can only create an account with Google.",
+    "nobody": "Neither email nor Google is set up, so nobody can create an account yet, even though sign-up is open."
+  },
+  "accounts": {
+    "title": "Accounts",
+    "hint": "Everyone with an account, and what they use. You see no project, ticket, file or chat of theirs. Suspending closes an account without deleting anything: its sessions end, its runs stop, and its shared links stop working, until you restore it.",
+    "admin": "Admin",
+    "suspended": "Suspended",
+    "suspend": "Suspend",
+    "restore": "Restore",
+    "confirmSuspend": {
+      "title": "Suspend {{name}}?",
+      "body": "Their runs stop now and they cannot sign in until you restore the account.",
+      "action": "Suspend account"
+    },
+    "figures": "{{projects}} projects · {{runs}} running · {{hours}} worker hours and {{paid}} on their key this month · {{shares}} shared"
+  },
+  "shares": {
+    "title": "Shared outside projects",
+    "hint": "Everything people share from their projects right now, with who shared it. Use it when someone complains about a link. You cannot open what is shared from here.",
+    "emptyTitle": "Nothing is shared",
+    "link": "Link",
+    "person": "One person",
+    "by": "{{name}}, project {{project}}",
+    "stop": "Stop sharing",
+    "confirmStop": {
+      "title": "Stop sharing {{name}}?",
+      "body": "Its link stops working at once.",
+      "action": "Stop sharing",
+      "cancel": "Keep sharing"
+    }
+  },
+  "methods": {
+    "title": "Email and Google",
+    "hint": "Email is needed to create an account with an email address and to reset a forgotten password. Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM in .env and restart the orchestrator. Sign in with Google needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.",
+    "email": "Email",
+    "google": "Sign in with Google",
+    "ready": "Set up",
+    "notReady": "Not set up",
+    "test": "Send a test email",
+    "testing": "Sending…",
+    "testSent": "Sent to your address. Check your inbox (and the spam folder)."
+  }
+}

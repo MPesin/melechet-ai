@@ -1,0 +1,147 @@
+name: melechet-ai
+
+# Only Caddy publishes ports, and by default only on 127.0.0.1. Docker-published
+# ports bypass ufw, so no other service may get a "ports:" entry.
+#
+# Networks: "edge" is Caddy to the web-facing services, "backend" is the
+# databases, "agents" is where worker containers run. Workers reach the
+# orchestrator and the internet, and nothing else: not PostgreSQL, not Redis.
+
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-8766}:80"
+      - "${BIND_ADDR:-127.0.0.1}:${HTTPS_PORT:-8767}:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env}
+      HTTPS_PORT: ${HTTPS_PORT:-8767}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on: [orchestrator]
+
+  orchestrator:
+    build: ./orchestrator
+    image: agent-orchestrator:latest
+    restart: unless-stopped
+    # Not root, but in the docker group: it starts and stops worker containers.
+    # Access to the Docker socket is root-equivalent on this host.
+    user: "1000:1000"
+    group_add: ["${DOCKER_GID:?set DOCKER_GID in .env}"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env}
+      HTTPS_PORT: ${HTTPS_PORT:-8767}
+      DATABASE_URL: postgres://app:${APP_DB_PASSWORD}@postgres:5432/app_public
+      PII_DATABASE_URL: postgres://app_pii:${APP_PII_DB_PASSWORD}@postgres:5432/app_pii
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      MASTER_KEY_FILE: /run/secrets/master_key
+      # Sign-in is the platform's own (docs/sign-in.md). Email for sign-up
+      # and password links; without SMTP_HOST none is sent.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_TLS: ${SMTP_TLS:-starttls}
+      # Sign in with Google, when both are set.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # The platform has no API key of its own: each person saves theirs under
+      # Settings. These are only for tests: where the providers' APIs are
+      # reached. Empty means the real ones.
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      DATA_DIR: ${DATA_DIR:?set DATA_DIR in .env}
+      WORKER_IMAGE: agent-worker:latest
+      WORKER_NETWORK: melechet-ai_agents
+      # Each run gets a network of its own, cut from WORKER_SUBNETS, so
+      # workers cannot reach each other. 0 puts every worker on WORKER_NETWORK.
+      WORKER_NETWORK_PER_RUN: ${WORKER_NETWORK_PER_RUN:-1}
+      WORKER_SUBNETS: ${WORKER_SUBNETS:-10.213.0.0/16}
+      # An OCI runtime for workers, such as runsc (gVisor; scripts/install-gvisor.sh).
+      WORKER_RUNTIME: ${WORKER_RUNTIME:-}
+      EGRESS_MAX_MB_PER_RUN: ${EGRESS_MAX_MB_PER_RUN:-2000}
+      MAX_REPO_MB: ${MAX_REPO_MB:-500}
+      INTERNAL_URL: http://orchestrator:8081
+      # Workers reach the internet only through this proxy in the orchestrator.
+      EGRESS_URL: http://orchestrator:3128
+      MAX_CONCURRENT_RUNS: ${MAX_CONCURRENT_RUNS:-4}
+      MAX_RUNS_PER_PERSON: ${MAX_RUNS_PER_PERSON:-3}
+      MAX_PROJECTS_PER_PERSON: ${MAX_PROJECTS_PER_PERSON:-20}
+      RUN_BUDGET_USD: ${RUN_BUDGET_USD:-3}
+      ALLOW_FAKE_PROVIDER: ${ALLOW_FAKE_PROVIDER:-0}
+      SIGNUP: ${SIGNUP:-closed}
+      # Set only for a second stack on the same Docker host (scripts/test-stack.sh).
+      INSTANCE: ${INSTANCE:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Same path inside and outside, so bind mounts for workers resolve on the host.
+      - ${DATA_DIR}:${DATA_DIR}
+      - ${MASTER_KEY_FILE:?set MASTER_KEY_FILE in .env}:/run/secrets/master_key:ro
+    networks: [edge, backend, agents]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Not a running service: this only builds the image worker containers use.
+  # Build it with "docker compose build worker".
+  worker:
+    build: ./worker
+    image: agent-worker:latest
+    profiles: [build]
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Used once by postgres/init on an empty data volume.
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      APP_PII_DB_PASSWORD: ${APP_PII_DB_PASSWORD:?set APP_PII_DB_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_public"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:8.8-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    volumes:
+      - redis_data:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  edge:
+  backend:
+  # Workers reach nothing but the orchestrator on this network: no internet,
+  # no outside DNS. Their web traffic goes through the orchestrator's proxy.
+  agents:
+    name: melechet-ai_agents
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  redis_data:

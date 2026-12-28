@@ -1,0 +1,214 @@
+{
+  "fleetPage": {
+    "title": "Fleet",
+    "summary": "Agent health and cost, across all projects.",
+    "intro": "The health of your agents across all projects: who is responsible for them, whether their runs finish, and what they cost. Point at a number, or tap it, to see what it means.",
+    "alerts": "Alerts",
+    "tiles": {
+      "agentsOwned": {
+        "label": "Agents owned",
+        "of": " of {{total}}",
+        "tip": "Agents in use that have a person responsible for them, out of all agents in use. Retired agents are not counted. An agent with no owner raises an alert, because nobody is answerable for what it does.",
+        "withoutOwner_one": "{{count}} without an owner",
+        "withoutOwner_other": "{{count}} without an owner",
+        "allOwned": "Every agent has an owner"
+      },
+      "runningNow": {
+        "label": "Running now",
+        "hint_one": "{{runs}} run in 24h",
+        "hint_other": "{{runs}} runs in 24h",
+        "tip": "Agent runs in progress at this moment, across all projects. A run is one agent doing one job, such as implementing or reviewing a task. Below it: how many runs started in the last 24 hours."
+      },
+      "errorRate": {
+        "label": "Error rate, 24h",
+        "tip": "The share of runs started in the last 24 hours that failed or got stuck. A failed run is tried again, so one failure does not mean lost work. Above 5% the tile turns to a warning.",
+        "hint_one": "{{failed}} of {{runs}} run failed",
+        "hint_other": "{{failed}} of {{runs}} runs failed"
+      },
+      "stuck": {
+        "label": "Stuck, 24h",
+        "hint_one": "{{orphans}} leftover container removed",
+        "hint_other": "{{orphans}} leftover containers removed",
+        "tip": "Runs in the last 24 hours that gave no sign of life for 2 minutes. The platform stops such a run and its work is started again. Below it: worker containers found running without a run they belonged to, which were removed."
+      },
+      "meanDetect": {
+        "label": "Mean time to detect",
+        "hint": "To notice a silent run, 30-day average",
+        "tip": "How long it takes, on average, to notice that a run has gone silent: from its last sign of life until it is stopped and recorded as stuck. Averaged over the last 30 days. It cannot be under 2 minutes, the silence a run is allowed; lower is better."
+      },
+      "quiet": {
+        "label": "Last 24 hours",
+        "value": "No runs",
+        "hint": "Error rate and stuck runs show here once agents run.",
+        "tip": "No agent has run in the last 24 hours, so there is no error rate or stuck run to show. Both appear here as soon as work starts."
+      },
+      "spendToday": {
+        "label": "Spend today",
+        "hint": "Since midnight, your time",
+        "tip": "What agent runs and chat replies have cost since midnight in your timezone (Settings), across all projects. The Usage page breaks it down."
+      },
+      "spendMonth": {
+        "label": "Spend this month",
+        "hint": "Since the 1st, your time",
+        "tip": "What agent runs and chat replies have cost since the first day of this month in your timezone (Settings), across all projects. The Usage page breaks it down."
+      }
+    },
+    "activeRuns": {
+      "title": "Active runs",
+      "intro": "Each agent that is working right now. Open one to watch it.",
+      "empty": "Nothing is running",
+      "purposeWithTask": "{{purpose}} · {{task}}"
+    },
+    "registry": {
+      "title": "Agent registry",
+      "intro": "Every agent, what it is for and how its runs have gone. Open one to see it, or press the pencil to change its model, instructions and more. Point at a column heading to see what it means. Usage also counts chat answers, so its figures can be higher.",
+      "empty": "No agents registered",
+      "columns": {
+        "agent": "Agent",
+        "role": "Role",
+        "roleTip": "The kind of work the agent does in a ticket.",
+        "model": "Model",
+        "modelTip": "The AI model the agent runs on. Where it says so, the planner picks the model of each ticket task instead; choose a model for the agent to change that.",
+        "stage": "Stage",
+        "stageTip": "Where the agent is in its life: provisioning, testing, production, under review, or retired. Retired agents get no more work.",
+        "approved": "Approved",
+        "approvedTip": "Whether you have approved this agent. Agents proposed by the team wait for your approval before they work.",
+        "runs": "Runs",
+        "runsTip": "How many runs the agent has done, all time. Chat answers are not counted.",
+        "failed": "Failed",
+        "failedTip": "How many of those runs failed or got stuck.",
+        "cost": "Cost",
+        "costTip": "What the agent's runs have cost, all time. Its chat answers are not counted here, so the Usage page, which adds them, can show more.",
+        "reviewTip": "Each agent is due a review every 90 days: check that its instructions, tools and results are still right.",
+        "edit": "Edit"
+      },
+      "edit": "Edit @{{slug}}",
+      "plannerPicks": "Planner picks per task"
+    },
+    "tileNeedsAttention": "Needs attention"
+  },
+  "agentPage": {
+    "notFound": "Agent not found.",
+    "backToFleet": "Back to fleet",
+    "couldNotRefresh": "Could not refresh: {{error}}",
+    "purpose": "Purpose",
+    "retired": "<strong>Retired.</strong> {{reason}}",
+    "fields": {
+      "role": "Role",
+      "owner": "Owner",
+      "noOwner": "No owner",
+      "model": "Model",
+      "provider": "({{provider}})",
+      "image": "Image",
+      "skills": "Skills",
+      "tools": "Tools",
+      "none": "None",
+      "approved": "Approved",
+      "created": "Created",
+      "createdBy": "<time/> by {{who}}",
+      "runs": "Runs",
+      "failed": " · {{failed}} failed",
+      "cost": "Cost",
+      "allTools": "All tools"
+    },
+    "instructions": "Instructions",
+    "noInstructions": "(none)",
+    "stageAdminOnly": "This agent is part of the built-in team. Only the platform's admin can change it.",
+    "stageOwnerOnly": "This agent belongs to the project's owner. Only they can change it.",
+    "edit": "Edit agent",
+    "edited": "Edited",
+    "editedTip": "The admin changed this built-in agent's name, purpose or instructions. Updates of the platform leave them as they are.",
+    "plannerPicks": "In tickets, the planner picks the model of each task by its difficulty."
+  },
+  "stageControl": {
+    "reasonMissing": "Say why the agent is retired.",
+    "title": "Lifecycle stage",
+    "current": "Currently <strong>{{stage}}</strong>. Moving an agent changes whether it can be given work.",
+    "moveTo": "Move to",
+    "optionCurrent": "{{stage}} (current)",
+    "reasonRequired": "Reason (required to retire)",
+    "reasonOptional": "Reason (optional)",
+    "retire": "Retire agent",
+    "change": "Change stage"
+  },
+  "yes": "Yes",
+  "no": "No",
+  "notApproved": "Not approved",
+  "reviewDue": "Review due",
+  "stageInline": {
+    "provisioning": "provisioning",
+    "testing": "testing",
+    "production": "production",
+    "review": "review",
+    "retired": "retired"
+  },
+  "role": {
+    "intake": "Intake",
+    "planner": "Planner",
+    "agent_creator": "Agent creator",
+    "implementer": "Implementer",
+    "reviewer": "Reviewer",
+    "security": "Security",
+    "integrator": "Integrator",
+    "reporter": "Reporter"
+  },
+  "createdBy": {
+    "system": "system",
+    "agent_creator": "agent creator",
+    "user": "user"
+  },
+  "tier": {
+    "opus": "Strongest",
+    "sonnet": "Balanced",
+    "haiku": "Fastest"
+  },
+  "agentForm": {
+    "title": "Edit @{{slug}}",
+    "intro": "What you change applies to the runs that start after you save. A run under way finishes as it began. The short name (@{{slug}}) stays.",
+    "name": "Name",
+    "nameMissing": "Give the agent a name.",
+    "purpose": "Purpose",
+    "purposeHint": "One or two sentences. The planner reads this to decide what to give the agent.",
+    "purposeMissing": "Say what the agent is for.",
+    "model": "Model",
+    "modelTiers": "Follow a default",
+    "modelExact": "Only this {{provider}} model",
+    "tierNow": "{{tier}} (now {{model}})",
+    "modelHint": "A default follows the newest model of the company whose API key pays. With one model, the agent stays on it until you change it here; when the person who pays has no key for that company, it runs on their Balanced default.",
+    "plannerPicks": "Let the planner pick the model of each task by its difficulty",
+    "plannerPicksHint": "While this is on, the model above is used only for scheduled work. Choosing a model turns it off.",
+    "skills": "Skills",
+    "skillsHint": "Separated by commas. The planner matches tasks to them.",
+    "skillsMissing": "Give the agent at least one skill.",
+    "tools": "Tools",
+    "toolsHint": "With none chosen, the agent can use all of them.",
+    "instructions": "Instructions",
+    "instructionsHint": "Describe the agent's situation, what good work looks like and why, and what it must never do. Current models do better with that than with a long list of steps.",
+    "instructionsMissing": "Write the agent's instructions.",
+    "reset": "Restore the original",
+    "confirmReset": {
+      "title": "Restore the original text of @{{slug}}?",
+      "body": "Its original name, purpose and instructions come back and your text is lost. The model stays.",
+      "action": "Restore the original",
+      "cancel": "Keep my text"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "Your changes to this agent will be lost.",
+      "action": "Leave page",
+      "cancel": "Stay here"
+    }
+  },
+  "models": {
+    "title": "Default models",
+    "intro": "Agents set to a default (Strongest, Balanced or Fastest) use the model shown here, from the company whose API key pays for the work. Each default follows that company's newest model by itself, unless you hold it at one. An agent set to a model of its own is not affected. The model the planner picks for a task, chat answers (Balanced) and the last check of a finished ticket (Fastest) also come from here. You see the companies you have a key for.",
+    "price": "{{input}} in, {{output}} out per million tokens",
+    "priceUnknown": "Price not known here yet; see {{name}}'s price list",
+    "usedBy": "Used by",
+    "nobody": "No agent uses this default",
+    "save": "Save models",
+    "saved": "Saved. Runs that start from now on use it.",
+    "newest": "{{name}} (newest)",
+    "always": "{{name}} (fixed)"
+  }
+}

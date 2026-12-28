@@ -1,0 +1,129 @@
+{
+  "title": "Settings",
+  "security": {
+    "title": "Sign-in and security",
+    "tip": "How you sign in: your password, a Google account, and two-factor sign-in, which asks for a code from an authenticator app after your password or after Google. Changing your password signs you out everywhere else.",
+    "email": "You sign in with {{email}}.",
+    "google": {
+      "title": "Google account",
+      "on": "Connected",
+      "off": "Not connected",
+      "intro": "Connect a Google account to sign in with “Continue with Google”. Any Google account works, Gmail or not; the address you sign in with here stays as it is.",
+      "connectedAs": "You can sign in with the Google account {{email}}.",
+      "connectedNoAddress": "You can sign in with your Google account.",
+      "needPassword": "Your account has no password yet. Choose one below first: it proves the account is yours, and keeps a way to sign in without Google.",
+      "connect": "Connect Google account",
+      "disconnect": "Disconnect",
+      "password": "Your password",
+      "connectHint": "To make sure it's you. Google then asks which account to connect.",
+      "disconnectHint": "To make sure it's you. Afterwards you sign in with your email address and password.",
+      "continue": "Continue to Google",
+      "disconnectConfirm": "Disconnect Google",
+      "busy": "Checking…",
+      "missingPassword": "Write your password.",
+      "result": {
+        "connected": "Google account connected. You can now sign in with “Continue with Google”.",
+        "taken": "That Google account is already connected to another account here, so it wasn't connected.",
+        "failed": "The Google account wasn't connected. Try again."
+      }
+    },
+    "password": {
+      "title": "Password",
+      "titleNone": "Choose a password",
+      "none": "Your account has no password yet: you sign in with Google. A password lets you sign in without it.",
+      "current": "Current password",
+      "new": "New password",
+      "change": "Change password",
+      "set": "Save password",
+      "saving": "Saving…",
+      "done": "Password saved. You were signed out everywhere else.",
+      "missingCurrent": "Write your current password."
+    },
+    "twoFactor": {
+      "title": "Two-factor sign-in",
+      "on": "On",
+      "off": "Off",
+      "offIntro": "Ask for a code from an authenticator app (such as Google Authenticator, 1Password or Authy) every time you sign in.",
+      "setUp": "Set up two-factor",
+      "starting": "Starting…",
+      "scan": "Scan this code with your authenticator app, or type the key below into it. Then type the six-digit code the app shows.",
+      "secret": "Key",
+      "code": "Code from the app",
+      "turnOn": "Turn on",
+      "turningOn": "Checking…",
+      "codesLeft_one": "{{count}} recovery code left.",
+      "codesLeft_other": "{{count}} recovery codes left.",
+      "codesLow": "Few recovery codes left. Make new ones before you run out.",
+      "manageIntro": "To make new recovery codes or turn two-factor off, type a code from the app (or a recovery code).",
+      "newCodes": "New recovery codes",
+      "turnOff": "Turn off two-factor",
+      "confirmOff": {
+        "title": "Turn off two-factor sign-in?",
+        "body": "Your password alone will be enough to sign in.",
+        "action": "Turn off two-factor",
+        "cancel": "Keep it on"
+      },
+      "missingCode": "Write a code from the app.",
+      "codesTitle": "Your recovery codes",
+      "codesIntro": "Each one signs you in once if you lose your phone. Save them somewhere safe now: they are not shown again.",
+      "copy": "Copy codes",
+      "copied": "Copied",
+      "saved": "I've saved them"
+    }
+  },
+  "apiKey": {
+    "title": "API keys",
+    "intro": "Agents work with your own API key from Anthropic (Claude models) or OpenAI (GPT models, through Codex), and that company bills you for what they use. One key is enough. Keys are stored encrypted and are never shown again.",
+    "label": "{{name}} API key",
+    "hint": "Starts with {{prefix}}. A sign-in token from a Claude or ChatGPT subscription is not accepted.",
+    "save": "Save key",
+    "missing": "Paste your API key.",
+    "checking": "Checking with {{name}}…",
+    "replace": "Replace {{name}} key",
+    "remove": "Remove {{name}} key",
+    "checkAgain": "Check again",
+    "checked": "checked",
+    "confirmRemove": {
+      "title": "Remove your {{name}} API key?",
+      "body": "Work it is paying for pauses, or continues with your other key if you have one.",
+      "action": "Remove key",
+      "cancel": "Keep it"
+    },
+    "status": {
+      "valid": "Working",
+      "invalid": "Refused",
+      "out_of_credit": "Out of credit"
+    },
+    "invalidHelp": "{{name}} refused this key, so work paid with it is paused. Replace it with a key that works.",
+    "creditHelp": "The account behind this key has no credit left, so work paid with it is paused. Add credit at {{name}}, then press Check again.",
+    "noticeMissing": "No agent can work for you yet: <goto>add an API key in Settings</goto>. In a project someone added you to, work is paid with the owner's key until you add yours.",
+    "noticeBroken": "The API key for your default models is not working, so work paid with it is paused. <goto>See Settings</goto>.",
+    "create": "Create a key in the <console>{{name}} console</console> and paste it here.",
+    "add": "Add {{name}} key",
+    "default": "Default models from",
+    "defaultHint": "Agents that follow a default model use this company's models, and it bills you for them. If its key stops working, your work pauses; it never moves to the other company by itself."
+  },
+  "timezone": {
+    "title": "Timezone",
+    "intro": "The server runs on UTC. Your timezone decides the dates and times shown in the app, what \"today\" means on the Usage page, and the date and time the agents are given when they work for you.",
+    "label": "Your timezone",
+    "now": "It is now {{now}} there.",
+    "browserReports": "This browser reports {{zone}}. <use>Use it</use>",
+    "saved": "Saved"
+  },
+  "deleteAccount": {
+    "title": "Delete your account",
+    "intro": "Deletes your account and everything that belongs to it: your projects with all their tickets, files, chats and repositories, your API key and your profile. Projects other people own are not touched; what you were paying for there is paid by their owners from then on. This cannot be undone.",
+    "label": "Your email address",
+    "hint": "Type {{email}} to confirm.",
+    "missing": "Type your email address to confirm.",
+    "mismatch": "That is not the address of this account. Type {{email}}.",
+    "button": "Delete my account",
+    "confirm": {
+      "title": "Delete your account for good?",
+      "body": "Your account and all your projects are deleted. They cannot be brought back.",
+      "action": "Delete my account",
+      "cancel": "Keep my account"
+    }
+  }
+}

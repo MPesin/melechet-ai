@@ -1,0 +1,317 @@
+{
+  "crumbs": {
+    "project": "Project",
+    "untitledTicket": "Untitled ticket",
+    "otherTasks": "Other tasks"
+  },
+  "page": {
+    "notFound": "Ticket not found.",
+    "backToProjects": "Back to projects",
+    "confirmCancel": {
+      "title": "Cancel this ticket?",
+      "body": "Running agents will be stopped.",
+      "action": "Cancel ticket",
+      "cancel": "Keep it going"
+    },
+    "fromBrief": "From the brief <goto>{{title}}</goto> ({{key}})",
+    "fromBriefWithSource": "From the brief <goto>{{title}}</goto> ({{key}}: {{source}})",
+    "untitledBrief": "Brief",
+    "fromSchedule": "From the schedule <goto>{{name}}</goto>",
+    "untitledSchedule": "Untitled schedule",
+    "handledBy": "Handled by <agent/>",
+    "updated": "Updated <time/>",
+    "created": "Created <time/>",
+    "chatAboutTicket": "Chat about this ticket",
+    "couldNotRefresh": "Could not refresh: {{error}}",
+    "tabs": {
+      "label": "Ticket sections",
+      "overview": "Overview",
+      "needsYou": "needs you",
+      "history": "History"
+    },
+    "missingTask": "This ticket has no task {{key}}",
+    "pageNotFound": "Page not found",
+    "missingHint": "The plan may have been redone since the link was made.",
+    "sections": {
+      "runs": "Runs",
+      "decisions": "Decisions",
+      "workingDocuments": "Working documents",
+      "tasks": "Tasks",
+      "artifacts": "Artifacts",
+      "brief": "Brief"
+    },
+    "tasksDone": "{{done}} of {{total}} done",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "briefSummary": {
+      "request": "What you asked for",
+      "requestStory": "What you asked for, the story",
+      "requestPlan": "What you asked for and the plan",
+      "requestStoryPlan": "What you asked for, the story and the plan"
+    },
+    "whatYouAskedFor": "What you asked for",
+    "scheduleInstructions": "The instructions from the schedule {{name}}",
+    "story": "Story",
+    "planSummary": "Plan summary",
+    "moreActions": "More actions",
+    "cancelTicket": "Cancel ticket",
+    "paidByYou": "Paid with your API key",
+    "paidBy": "Paid with the API key of {{name}}"
+  },
+  "stepper": {
+    "label": "Ticket progress",
+    "ifNeeded": "if needed",
+    "failedAt": {
+      "intake": "Failed at intake",
+      "story_review": "Failed at story review",
+      "planning": "Failed at planning",
+      "agent_review": "Failed at agent review",
+      "plan_review": "Failed at plan review",
+      "in_progress": "Failed at in progress",
+      "acceptance": "Failed at acceptance",
+      "done": "Failed at done",
+      "failed": "Failed at failed",
+      "cancelled": "Failed at cancelled"
+    }
+  },
+  "taskProgress": {
+    "rollup": "<num>{{done}} of {{total}}</num> done",
+    "rollupWithFailed": "<num>{{done}} of {{total}}</num> done<danger>, {{failed}} failed</danger>",
+    "done_one": "{{count}} done",
+    "done_other": "{{count}} done",
+    "active_one": "{{count}} in progress",
+    "active_other": "{{count}} in progress",
+    "failed_one": "{{count}} failed",
+    "failed_other": "{{count}} failed",
+    "todo_one": "{{count}} to do",
+    "todo_other": "{{count}} to do"
+  },
+  "taskStatus": {
+    "pending": "pending",
+    "ready": "ready",
+    "implementing": "implementing",
+    "reviewing": "reviewing",
+    "security_review": "security review",
+    "integrating": "integrating",
+    "done": "done",
+    "failed": "failed",
+    "cancelled": "cancelled"
+  },
+  "records": {
+    "noDecisions": "No decisions recorded",
+    "noDecisionsHint": "Agents record the choices they make and why.",
+    "decision": "Decision",
+    "rationale": "Rationale",
+    "alternatives": "Alternatives considered",
+    "noArtifacts": "No artifacts yet",
+    "noArtifactsHint": "Files the agents create or change appear here as each task is merged.",
+    "supportingFiles_one": "{{count}} supporting file (tests, scripts, configuration)",
+    "supportingFiles_other": "{{count}} supporting files (tests, scripts, configuration)",
+    "noDocuments": "No working documents yet",
+    "noDocumentsHint": "Stories, plans, handoffs and reviews are kept here.",
+    "kind": {
+      "story": "Story",
+      "plan": "Plan",
+      "handoff": "Handoff",
+      "review": "Review",
+      "security": "Security",
+      "integration": "Integration"
+    }
+  },
+  "gate": {
+    "commentMissing": "Write your comment first.",
+    "yourDecision": "Your decision",
+    "yourComment": "Your comment",
+    "commentPlaceholder": "What to change, add or explain",
+    "commentHint": "{{hint}} Your comment also appears in the chat.",
+    "sending": "Sending…",
+    "sendComment": "Send comment",
+    "comment": "Comment",
+    "story": {
+      "title": "Review the story",
+      "intro": "The manager turned what you asked for into this story. Approve it to start planning, or comment and the agent revises it.",
+      "approve": "Approve story",
+      "commentHint": "The manager revises the story to address your comment and brings it back here.",
+      "unavailable": "The story is not available yet"
+    },
+    "agents": {
+      "title": "Review new agents",
+      "intro": "The plan needs agents that do not exist yet. Check what each one is allowed to do before approving, or comment to have the plan reworked.",
+      "approve_one": "Approve agent",
+      "approve_other": "Approve agents",
+      "commentHint": "These definitions are withdrawn and the planner reworks the plan with your comment in mind.",
+      "none": "No agent definitions are waiting"
+    },
+    "plan": {
+      "title": "Review the plan",
+      "intro": "Approve the plan to let the agents start work, or comment and the planner revises it.",
+      "approve": "Approve plan",
+      "commentHint": "The planner revises the plan to address your comment and brings it back here.",
+      "noTasks": "The plan has no tasks",
+      "after": "After {{keys}}",
+      "noDependencies": "No dependencies",
+      "details": "Details",
+      "acceptance": "Acceptance"
+    },
+    "acceptance": {
+      "title": "Accept the work",
+      "intro": "The agents report the work is finished. Confirm each acceptance test yourself, then accept, or comment on what is wrong or missing.",
+      "introAllPassed_one": "An agent checked all {{count}} acceptance tests on the finished work and each one passed. Accept to close the ticket, or comment on what is wrong or missing.",
+      "introAllPassed_other": "An agent checked all {{count}} acceptance tests on the finished work and each one passed. Accept to close the ticket, or comment on what is wrong or missing.",
+      "introPartial": "An agent checked the acceptance tests on the finished work: {{passed}} of {{total}} passed. Confirm the rest yourself, then accept, or comment on what is wrong or missing.",
+      "introPartialFailed": "An agent checked the acceptance tests on the finished work: {{passed}} of {{total}} passed. {{failed}} failed. Confirm the rest yourself, then accept, or comment on what is wrong or missing.",
+      "approve": "Accept",
+      "commentHint": "The planner adds the work needed to address your comment, and the ticket returns here when it is done.",
+      "stillToConfirm": "{{remaining}} of {{total}} still to confirm",
+      "tickFirst_one": "Tick the {{count}} test still to confirm first.",
+      "tickFirst_other": "Tick the {{count}} tests still to confirm first.",
+      "noTests": "This story has no acceptance tests to confirm.",
+      "forYou": "For you to confirm",
+      "checkFailed": "The agent's check failed.",
+      "whyNeedsYou": "Why it needs you:",
+      "verifiedAll_one": "All {{count}} checked by an agent, with what it saw",
+      "verifiedAll_other": "All {{count}} checked by an agent, with what it saw",
+      "verifiedSome_one": "{{count}} checked by an agent, with what it saw",
+      "verifiedSome_other": "{{count}} checked by an agent, with what it saw"
+    },
+    "storyView": {
+      "acceptanceTests": "Acceptance tests"
+    },
+    "pendingAgent": {
+      "role": "Role",
+      "model": "Model",
+      "tools": "Tools",
+      "none": "None",
+      "skills": "Skills",
+      "instructions": "Instructions",
+      "noInstructions": "(none)"
+    },
+    "waits": {
+      "label": "Waits for",
+      "noLongerPlanned": "no longer planned"
+    },
+    "overlaps": "Overlap with other tickets"
+  },
+  "now": {
+    "label": "Now",
+    "flag": "Now",
+    "agentsWorking_one": "{{count}} agent working",
+    "agentsWorking_other": "{{count}} agents working",
+    "nothingRunning": "Nothing is running",
+    "idle": {
+      "intake": "The manager is about to write the story",
+      "planning": "The planner is about to plan the work",
+      "in_progress": "Waiting for the next task to start",
+      "story_review": "The schedule is approving the story",
+      "plan_review": "The schedule is approving the plan"
+    },
+    "paused": {
+      "label": "Paused",
+      "flag": "Paused",
+      "title": "Work is paused",
+      "hint": "Work picks up by itself once this is sorted out. The budget is in the <goto>project settings</goto>."
+    },
+    "failed": {
+      "label": "Failed",
+      "flag": "Needs you",
+      "oneTask": "{{key}} {{title}} failed",
+      "tasks_one": "{{count}} task failed",
+      "tasks_other": "{{count}} tasks failed",
+      "ticket": "This ticket failed",
+      "openTask": "Open {{key}}",
+      "openTaskTitled": "Open {{key}} {{title}}",
+      "lastRun": "Its last run",
+      "chat": "Chat about this"
+    },
+    "done": {
+      "label": "Finished",
+      "flag": "Finished",
+      "title": "The work is done and accepted",
+      "totalCost": "Total cost <money/>"
+    },
+    "cancelled": {
+      "label": "Cancelled",
+      "flag": "Cancelled",
+      "title": "This ticket was cancelled",
+      "hint": "Nothing more will happen here. Work that was already merged stays."
+    },
+    "run": {
+      "doing": "@{{agent}} is {{doing}}",
+      "queued": "@{{agent}} (queued)",
+      "doingQueued": "@{{agent}} is {{doing}} (queued)"
+    }
+  },
+  "runs": {
+    "none": "No runs yet",
+    "noneHint": "Each time an agent works on this ticket, a run appears here.",
+    "tokensTitle": "Input / output tokens",
+    "tokens": "{{input}} in / {{output}} out",
+    "confirmStop": {
+      "title": "Stop this run?",
+      "action": "Stop run",
+      "cancel": "Let it run"
+    },
+    "transcriptLabel": "Run transcript",
+    "allRuns": "← All runs",
+    "stopping": "Stopping…",
+    "stop": "Stop",
+    "closeTranscript": "Close transcript",
+    "turns_one": "{{count}} turn",
+    "turns_other": "{{count}} turns",
+    "result": "Result"
+  },
+  "task": {
+    "agent": "Agent",
+    "modelTier": "Model",
+    "skill": "Skill",
+    "sentBack_one": "Sent back {{count}} time",
+    "sentBack_other": "Sent back {{count}} times",
+    "chatAbout": "Chat about {{key}}",
+    "failed": "Failed.",
+    "result": "Result",
+    "activity": "Activity",
+    "noRuns": "No agent has worked on this task yet",
+    "noRunsHint": "{{fact}}.",
+    "files": "Files",
+    "decisions": "Decisions",
+    "handoffsAndReviews": "Handoffs and reviews",
+    "brief": "Brief",
+    "briefSummary": "What the agent was asked to do",
+    "acceptance": "Acceptance",
+    "after": "After"
+  },
+  "transcript": {
+    "loading": "Loading transcript…",
+    "noEvents": "No events yet",
+    "notStarted": "The run has not started.",
+    "nothingRecorded": "Nothing has been recorded for this run.",
+    "live": "Live",
+    "toolFallback": "tool",
+    "tool": "Tool",
+    "noInput": "(no input)",
+    "toolError": "Tool error",
+    "result": "Result",
+    "noOutput": "(no output)",
+    "runStarted": "Run started",
+    "runCompleted": "Run completed"
+  },
+  "chat": {
+    "general": "General chat",
+    "withAgent": "Chat with {{channel}}",
+    "agentFallback": "Agent",
+    "emptyGeneral": "Talk to the manager about the project: ask, or tell it what to do (open a ticket, comment on one, remember something). Type @ to address another agent, ! to refer to a ticket or task.",
+    "emptyAgent": "Everything you write here goes to @{{channel}}, who can answer and act for you. Type ! to refer to a ticket or task.",
+    "noMessages": "No messages yet",
+    "you": "You",
+    "reconstructionTitle": "This answer is not backed by a decision record. It was reconstructed after the fact.",
+    "reconstruction": "Reconstruction",
+    "agentsList": "Agents",
+    "refsList": "Tickets and tasks",
+    "message": "Message",
+    "missing": "Write a message first.",
+    "placeholderGeneral": "Message the team. @ addresses an agent, ! refers to a ticket or task.",
+    "placeholderAgent": "Message @{{channel}}. ! refers to a ticket or task.",
+    "sending": "Sending…",
+    "hint": "Ctrl/⌘ + Enter to send"
+  }
+}

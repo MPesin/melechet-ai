@@ -1,0 +1,2082 @@
+openapi: 3.0.3
+info:
+  title: Melechet AI API
+  version: 1.0.0
+  description: >
+    Every client (web, later mobile) uses only these endpoints. Web clients
+    authenticate with the session cookie; other clients send
+    "Authorization: Bearer <session token>", a token the sign-in endpoints
+    return when asked for one. Signing in, creating an account and resetting
+    a password happen before there is a session: those operations (tag auth)
+    have no security, and docs/sign-in.md describes them.
+
+    A person sees only the projects they are a member of, and everything else
+    (tickets, runs, briefs, schedules, files) through its project. Anything
+    else answers 404, the same as something that does not exist. Lists hold
+    only what the caller may see.
+servers:
+  - url: /api/v1
+security:
+  - cookieAuth: []
+  - bearerAuth: []
+paths:
+  # --- Signing in. These run before there is a session: security is empty,
+  # they are served outside the session check, and each answers the same for
+  # an address with and without an account (docs/sign-in.md). ---
+  /auth/options:
+    get:
+      operationId: authOptions
+      tags: [auth]
+      security: []
+      description: What the first page may offer, and the rules a new password must meet. Says nothing about the accounts or the server.
+      responses:
+        "200": { description: Options, content: { application/json: { schema: { $ref: "#/components/schemas/AuthOptions" } } } }
+  /auth/login:
+    post:
+      operationId: authLogin
+      tags: [auth]
+      security: []
+      description: Sign in with an email address and a password. The same 401 for an address with no account, an account with no password and a wrong password.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SignInRequest" } } } }
+      responses:
+        "200": { description: Signed in, or the two-factor step is next, content: { application/json: { schema: { $ref: "#/components/schemas/SignedIn" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /auth/two-factor:
+    post:
+      operationId: authTwoFactor
+      tags: [auth]
+      security: []
+      description: The code that finishes a sign-in, from the authenticator app or a recovery code.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TwoFactorRequest" } } } }
+      responses:
+        "200": { description: Signed in, content: { application/json: { schema: { $ref: "#/components/schemas/SignedIn" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "410": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /auth/signup:
+    post:
+      operationId: authSignup
+      tags: [auth]
+      security: []
+      description: Email a link to finish creating an account. The same 202 when the address already has an account; that email offers a new password instead.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EmailRequest" } } } }
+      responses:
+        "202": { description: Sent, or nothing to send }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /auth/link:
+    post:
+      operationId: authLink
+      tags: [auth]
+      security: []
+      description: What an email link opens, and for which address.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/LinkRequest" } } } }
+      responses:
+        "200": { description: The link, content: { application/json: { schema: { $ref: "#/components/schemas/EmailLinkInfo" } } } }
+        "410": { $ref: "#/components/responses/Error" }
+  /auth/signup/complete:
+    post:
+      operationId: authCompleteSignup
+      tags: [auth]
+      security: []
+      description: Make the account a sign-up link was sent for.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CompleteSignupRequest" } } } }
+      responses:
+        "200": { description: Signed in, content: { application/json: { schema: { $ref: "#/components/schemas/SignedIn" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "410": { $ref: "#/components/responses/Error" }
+  /auth/password/forgot:
+    post:
+      operationId: authForgotPassword
+      tags: [auth]
+      security: []
+      description: Email a link to choose a new password, when the address has an account. The same 202 either way.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EmailRequest" } } } }
+      responses:
+        "202": { description: Sent, or nothing to send }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /auth/password/reset:
+    post:
+      operationId: authResetPassword
+      tags: [auth]
+      security: []
+      description: Set the password a reset link was sent for. Every session of the account ends; the two-factor step still applies.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ResetPasswordRequest" } } } }
+      responses:
+        "200": { description: Signed in, or the two-factor step is next, content: { application/json: { schema: { $ref: "#/components/schemas/SignedIn" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "410": { $ref: "#/components/responses/Error" }
+  /auth/google:
+    get:
+      operationId: authGoogle
+      tags: [auth]
+      security: []
+      description: Start Sign in with Google. A browser navigation, not a fetch.
+      parameters:
+        - { name: return_to, in: query, required: false, schema: { type: string }, description: A path on this site to come back to. }
+      responses:
+        "302": { description: To Google, or back to the first page with signin_error }
+  /auth/google/callback:
+    get:
+      operationId: authGoogleCallback
+      tags: [auth]
+      security: []
+      description: Where Google sends the browser back. Every failure goes to the first page with signin_error, or to Settings with google= when connecting.
+      parameters:
+        - { name: state, in: query, required: false, schema: { type: string } }
+        - { name: code, in: query, required: false, schema: { type: string } }
+        - { name: error, in: query, required: false, schema: { type: string } }
+      responses:
+        "302": { description: Signed in, the two-factor step, or what went wrong }
+  /auth/logout:
+    post:
+      operationId: authLogout
+      tags: [auth]
+      security: []
+      description: End this session.
+      responses:
+        "204": { description: Signed out }
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        "200": { description: Current user, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteMe
+      description: >
+        Delete the caller's account and everything that belongs to it: their
+        projects with all tickets, files, chats and repositories, their API
+        key and their profile. It cannot be undone. The caller confirms by
+        sending their own email address. The admin's account cannot be
+        deleted.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AccountDelete" } } } }
+      responses:
+        "204": { description: Deleted }
+        "400": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateMe
+      description: Change the signed-in user's settings.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/UserUpdate" } } } }
+      responses:
+        "200": { description: Current user, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /invitations:
+    get:
+      operationId: listMyInvitations
+      description: Invitations to projects for the caller's email address that they have not answered.
+      responses:
+        "200": { description: Invitations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Invitation" } } } } }
+  /invitations/{inviteId}/accept:
+    parameters: [ { name: inviteId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      operationId: acceptInvitation
+      description: Join the project. The caller becomes a member.
+      responses:
+        "200": { description: The project, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /invitations/{inviteId}/decline:
+    parameters: [ { name: inviteId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      operationId: declineInvitation
+      responses:
+        "204": { description: Declined }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/accounts:
+    get:
+      operationId: listAccounts
+      description: Every account, for the platform's admin, with what running the platform needs and none of its content.
+      responses:
+        "200": { description: Accounts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Account" } } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /admin/accounts/{userId}/suspend:
+    parameters: [ { name: userId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      operationId: suspendAccount
+      description: >
+        Close an account without deleting anything. Its sessions end, its
+        runs stop, work its key pays for pauses and its shared links stop
+        working, until it is restored. Admin only.
+      responses:
+        "204": { description: Suspended }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/accounts/{userId}/restore:
+    parameters: [ { name: userId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      operationId: restoreAccount
+      responses:
+        "204": { description: Restored }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /admin/shares:
+    get:
+      operationId: listAllShares
+      description: >
+        Everything shared on the platform that still gives access, newest
+        first, with who shared it. Admin only. The admin stops one with
+        DELETE /shares/{shareId}.
+      responses:
+        "200": { description: Shares, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Share" } } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /admin/settings:
+    get:
+      operationId: getPlatformSettings
+      responses:
+        "200": { description: Settings, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: updatePlatformSettings
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
+      responses:
+        "200": { description: Settings, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /me/sign-in:
+    get:
+      operationId: getSignIn
+      description: How the caller signs in, for the Settings page. Secrets are never returned.
+      responses:
+        "200": { description: Sign-in methods, content: { application/json: { schema: { $ref: "#/components/schemas/SignInMethods" } } } }
+  /me/password:
+    put:
+      operationId: setPassword
+      description: >
+        Set or change the caller's password. When they already have one, the
+        current password is required. Every other session of theirs ends.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PasswordChange" } } } }
+      responses:
+        "204": { description: Changed }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /me/google/connect:
+    post:
+      operationId: connectGoogle
+      description: >
+        Start connecting a Google account, any Google account, as another way
+        for the caller to sign in. Their current password proves they own
+        this account first, as Google advises before linking. The answer is
+        where to send the browser; Google sends it back to
+        /settings?google=connected, taken (that Google account is connected
+        to another person) or failed. The caller's own address does not
+        change.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PasswordCheck" } } } }
+      responses:
+        "200": { description: Where to go, content: { application/json: { schema: { $ref: "#/components/schemas/Redirect" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /me/google/disconnect:
+    post:
+      operationId: disconnectGoogle
+      description: >
+        Disconnect the caller's Google account. Needs their password, and so
+        works only when they have one: otherwise they could no longer sign in.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PasswordCheck" } } } }
+      responses:
+        "204": { description: Disconnected }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /me/two-factor/setup:
+    post:
+      operationId: startTwoFactor
+      description: >
+        Start turning on two-factor sign-in: returns a new secret for an
+        authenticator app. Nothing changes until it is confirmed with a code
+        (POST /me/two-factor/enable). Starting again replaces a secret that was
+        not confirmed.
+      responses:
+        "200": { description: The secret, content: { application/json: { schema: { $ref: "#/components/schemas/TwoFactorSetup" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /me/two-factor/enable:
+    post:
+      operationId: enableTwoFactor
+      description: >
+        Confirm the secret from setup with a code from the app. Two-factor
+        sign-in is then on, and the answer holds ten one-time recovery codes,
+        shown this once.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TwoFactorCode" } } } }
+      responses:
+        "200": { description: Recovery codes, content: { application/json: { schema: { $ref: "#/components/schemas/RecoveryCodes" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /me/two-factor/disable:
+    post:
+      operationId: disableTwoFactor
+      description: Turn two-factor sign-in off. Needs a current code or a recovery code.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TwoFactorCode" } } } }
+      responses:
+        "204": { description: Off }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /me/two-factor/recovery-codes:
+    post:
+      operationId: newRecoveryCodes
+      description: Replace the caller's recovery codes with ten new ones. Needs a current code. The old ones stop working.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TwoFactorCode" } } } }
+      responses:
+        "200": { description: Recovery codes, content: { application/json: { schema: { $ref: "#/components/schemas/RecoveryCodes" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /admin/test-email:
+    post:
+      operationId: sendTestEmail
+      description: >
+        Send a short email to the admin's own address, to check the email
+        settings (SMTP_* in .env). Admin only. The error says what the mail
+        server answered.
+      responses:
+        "204": { description: Sent }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "502": { $ref: "#/components/responses/Error" }
+  /me/api-keys:
+    get:
+      operationId: getApiKeys
+      description: >
+        The model providers, and for each whether the caller has saved an API
+        key and how it stands. The keys themselves are never returned by any
+        endpoint.
+      responses:
+        "200": { description: Every provider and the keys' standing, content: { application/json: { schema: { $ref: "#/components/schemas/ApiKeys" } } } }
+  /me/api-keys/{provider}:
+    parameters:
+      - { $ref: "#/components/parameters/provider" }
+    put:
+      operationId: setApiKey
+      description: >
+        Save the caller's own API key for a provider, replacing any earlier
+        one. It is checked with the provider first. Only an ordinary API key
+        is accepted: a subscription sign-in token or an admin key is refused.
+        Agents working for the caller are paid with their keys. The first key
+        a person saves also decides whose models their default models are.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ApiKeyInput" } } } }
+      responses:
+        "200": { description: Every provider and the keys' standing, content: { application/json: { schema: { $ref: "#/components/schemas/ApiKeys" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteApiKey
+      description: >
+        Remove the caller's key for a provider. Work it was paying for pauses,
+        or continues with the caller's other key when it uses a default model.
+      responses:
+        "200": { description: Every provider and the keys' standing, content: { application/json: { schema: { $ref: "#/components/schemas/ApiKeys" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /me/api-keys/{provider}/check:
+    parameters:
+      - { $ref: "#/components/parameters/provider" }
+    post:
+      operationId: checkApiKey
+      description: >
+        Ask the provider again whether it accepts the saved key, after it was
+        refused or its account ran out of credit. Work that waited continues.
+      responses:
+        "200": { description: Every provider and the keys' standing, content: { application/json: { schema: { $ref: "#/components/schemas/ApiKeys" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /me/default-provider:
+    put:
+      operationId: setDefaultProvider
+      description: Choose whose models the caller's default models are, among the providers they have a key for.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DefaultProviderInput" } } } }
+      responses:
+        "200": { description: Every provider and the keys' standing, content: { application/json: { schema: { $ref: "#/components/schemas/ApiKeys" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /projects:
+    get:
+      operationId: listProjects
+      responses:
+        "200": { description: "The caller's projects: those with tickets that need them first, then newest first", content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Project" } } } } }
+    post:
+      operationId: createProject
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectCreate" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: getProject
+      responses:
+        "200": { description: Project, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateProject
+      description: Change the project's settings. Only the owner may.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectUpdate" } } } }
+      responses:
+        "200": { description: Project, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
+  /projects/{projectId}/code:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: getProjectCode
+      description: >
+        How to get the project's code with git, and for the owner how to push
+        to it. The git address is outside this API; a git client signs in to
+        it with the caller's access token for the project as the password.
+      responses:
+        "200": { description: Where the code is, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectCode" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/code/token:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    post:
+      operationId: createCodeToken
+      description: Make the caller's access token for the project's git address, in place of any earlier one. It is returned once and gives access to nothing else.
+      responses:
+        "201": { description: The token, content: { application/json: { schema: { $ref: "#/components/schemas/CodeToken" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteCodeToken
+      description: Remove the caller's access token. Git clients that use it are refused from then on.
+      responses:
+        "204": { description: Removed }
+        "404": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/code/archive:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: downloadProjectCode
+      description: The files of the project's main branch as a zip file, without their history.
+      responses:
+        "200": { description: The files, content: { application/zip: { schema: { type: string, format: binary } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/members:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listMembers
+      description: The people who can open this project, the owner first.
+      responses:
+        "200": { description: Members, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Member" } } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/invites:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listInvites
+      description: The project's invitations nobody has answered yet. Only the owner may ask.
+      responses:
+        "200": { description: Invitations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Invite" } } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createInvite
+      description: >
+        Invite an email address to the project. Only the owner may. Whoever
+        signs in with that address sees the invitation and accepts or
+        declines; on accepting they become a member, who can do everything in
+        the project except change its settings and its people. The answer is
+        the same whether or not anyone has an account with that address.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InviteCreate" } } } }
+      responses:
+        "201": { description: Invitations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Invite" } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: A briefing in the project covers all projects., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /projects/{projectId}/invites/{inviteId}:
+    parameters:
+      - { $ref: "#/components/parameters/projectId" }
+      - { name: inviteId, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      operationId: deleteInvite
+      description: Withdraw an invitation. Only the owner may.
+      responses:
+        "204": { description: Withdrawn }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/members/{userId}:
+    parameters:
+      - { $ref: "#/components/parameters/projectId" }
+      - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      operationId: removeMember
+      description: Take a member out of the project. The owner may remove anyone but themselves; a member may remove themselves.
+      responses:
+        "204": { description: Removed }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/shares:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listProjectShares
+      description: >
+        Everything the project shares now, newest first. Only the project's
+        owner may ask. It also holds shares whose artifact is no longer
+        listed, so they can still be found and stopped.
+      responses:
+        "200": { description: Shares, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Share" } } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/memory:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listMemory
+      responses:
+        "200": { description: Memory entries, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/MemoryEntry" } } } } }
+    post:
+      operationId: addMemory
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BodyInput" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/MemoryEntry" } } } }
+  /projects/{projectId}/memory/{memoryId}:
+    parameters:
+      - { $ref: "#/components/parameters/projectId" }
+      - { name: memoryId, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      operationId: deleteMemory
+      responses:
+        "204": { description: Deleted }
+  /projects/{projectId}/tickets:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listTickets
+      responses:
+        "200": { description: Tickets, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Ticket" } } } } }
+    post:
+      operationId: createTicket
+      description: >
+        Submit a request. The Intake agent turns it into a story. The ticket's
+        model calls are paid with the caller's API key when they have a usable
+        one, otherwise with the project owner's; 409 when neither has. The
+        same rule holds for a brief, a briefing or work schedule, and a chat
+        message.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TicketCreate" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Ticket" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /tickets/{ticketId}:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    get:
+      operationId: getTicket
+      responses:
+        "200": { description: Ticket with tasks, content: { application/json: { schema: { $ref: "#/components/schemas/TicketDetail" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /tickets/{ticketId}/review:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    post:
+      operationId: reviewTicket
+      description: >
+        The customer's answer at the current gate: story_review, agent_review,
+        plan_review or acceptance. Either approve, or comment: the comment is
+        posted on the ticket thread and the agent revises its work to address it,
+        then returns to the same gate.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewInput" } } } }
+      responses:
+        "200": { description: Ticket, content: { application/json: { schema: { $ref: "#/components/schemas/TicketDetail" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /tickets/{ticketId}/cancel:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    post:
+      operationId: cancelTicket
+      responses:
+        "200": { description: Ticket, content: { application/json: { schema: { $ref: "#/components/schemas/TicketDetail" } } } }
+  /tickets/{ticketId}/retry:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    post:
+      operationId: retryTicket
+      description: Retry a failed ticket from the step that failed.
+      responses:
+        "200": { description: Ticket, content: { application/json: { schema: { $ref: "#/components/schemas/TicketDetail" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/briefs:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listBriefs
+      description: The project's briefs, newest first, each with its proposed tickets.
+      responses:
+        "200": { description: Briefs, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Brief" } } } } }
+    post:
+      operationId: createBrief
+      description: >
+        Give the project an idea or specification larger than one ticket, as
+        text and files (text, Markdown or PDF, base64 in the body). The
+        manager proposes tickets from it; they wait for the customer's review
+        (status review). Up to 10 files of 10 MB each.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BriefCreate" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Brief" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /briefs/{briefId}:
+    parameters: [ { $ref: "#/components/parameters/briefId" } ]
+    get:
+      operationId: getBrief
+      responses:
+        "200": { description: Brief, content: { application/json: { schema: { $ref: "#/components/schemas/Brief" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateBrief
+      description: Change how many of its tickets may be open at once, or the order of its proposed tickets.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BriefUpdate" } } } }
+      responses:
+        "200": { description: Brief, content: { application/json: { schema: { $ref: "#/components/schemas/Brief" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteBrief
+      description: Discard the brief and the proposed tickets that have not opened. Tickets already opened from it stay.
+      responses:
+        "204": { description: Deleted }
+  /briefs/{briefId}/review:
+    parameters: [ { $ref: "#/components/parameters/briefId" } ]
+    post:
+      operationId: reviewBrief
+      description: >
+        Approve the proposed tickets (those not dropped), or send the
+        breakdown back with a comment for the manager to revise. After
+        approval each ticket opens once the tickets it comes after are done,
+        with at most max_open of them open at a time.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewInput" } } } }
+      responses:
+        "200": { description: Brief, content: { application/json: { schema: { $ref: "#/components/schemas/Brief" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /briefs/{briefId}/retry:
+    parameters: [ { $ref: "#/components/parameters/briefId" } ]
+    post:
+      operationId: retryBrief
+      description: Ask the manager again after the breakdown failed.
+      responses:
+        "200": { description: Brief, content: { application/json: { schema: { $ref: "#/components/schemas/Brief" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /briefs/{briefId}/proposals:
+    parameters: [ { $ref: "#/components/parameters/briefId" } ]
+    post:
+      operationId: addProposal
+      description: Add a ticket of the customer's own to the breakdown. title and request are required.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProposalInput" } } } }
+      responses:
+        "201": { description: The brief, content: { application/json: { schema: { $ref: "#/components/schemas/Brief" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /proposals/{proposalId}:
+    parameters: [ { $ref: "#/components/parameters/proposalId" } ]
+    patch:
+      operationId: updateProposal
+      description: Edit, drop or restore a proposed ticket that has not opened yet.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProposalInput" } } } }
+      responses:
+        "200": { description: The brief, content: { application/json: { schema: { $ref: "#/components/schemas/Brief" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /proposals/{proposalId}/start:
+    parameters: [ { $ref: "#/components/parameters/proposalId" } ]
+    post:
+      operationId: startProposal
+      description: Open a proposed ticket now, without waiting for its turn or for room under max_open.
+      responses:
+        "201": { description: The ticket, content: { application/json: { schema: { $ref: "#/components/schemas/Ticket" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/messages:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listProjectMessages
+      description: The project's chat, every channel.
+      responses:
+        "200": { description: Messages, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Message" } } } } }
+    post:
+      operationId: postProjectMessage
+      description: >
+        Post to the project chat. "to" opens or continues the direct chat with
+        one agent; without it the message goes to the general chat, where
+        "@slug" addresses an agent and the Reporter answers otherwise.
+        "#4" and "#4/T2" refer to a ticket or a task: answers use those
+        records, and an agent running on that ticket receives the message
+        mid-task.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ChatInput" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Message" } } } }
+  /schedules:
+    get:
+      operationId: listSchedules
+      description: Every schedule, across projects.
+      responses:
+        "200": { description: Schedules, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Schedule" } } } } }
+  /schedules/preview:
+    post:
+      operationId: previewSchedule
+      description: Check a set of days and times and say it in words, with the next start times. Used by forms before saving.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleWhen" } } } }
+      responses:
+        "200": { description: Preview, content: { application/json: { schema: { $ref: "#/components/schemas/SchedulePreview" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /schedules/{scheduleId}:
+    parameters: [ { $ref: "#/components/parameters/scheduleId" } ]
+    get:
+      operationId: getSchedule
+      responses:
+        "200": { description: Schedule, content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateSchedule
+      description: Change a schedule. Changes apply from the next start.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleUpdate" } } } }
+      responses:
+        "200": { description: Schedule, content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteSchedule
+      description: Delete a schedule. Its tickets and their artifacts are kept.
+      responses:
+        "204": { description: Deleted }
+  /schedules/{scheduleId}/pause:
+    parameters: [ { $ref: "#/components/parameters/scheduleId" } ]
+    post:
+      operationId: pauseSchedule
+      responses:
+        "200": { description: Schedule, content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+  /schedules/{scheduleId}/resume:
+    parameters: [ { $ref: "#/components/parameters/scheduleId" } ]
+    post:
+      operationId: resumeSchedule
+      description: Resume a paused schedule. Starts missed while paused are not made up.
+      responses:
+        "200": { description: Schedule, content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /schedules/{scheduleId}/start:
+    parameters: [ { $ref: "#/components/parameters/scheduleId" } ]
+    post:
+      operationId: startScheduleNow
+      description: Start the schedule once now, outside its timetable. The same limits apply.
+      responses:
+        "200": { description: The run that was recorded, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleRun" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /schedules/{scheduleId}/runs:
+    parameters: [ { $ref: "#/components/parameters/scheduleId" } ]
+    get:
+      operationId: listScheduleRuns
+      description: The schedule's history, newest first, including starts that were skipped or missed.
+      responses:
+        "200": { description: Runs, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ScheduleRun" } } } } }
+  /schedule-runs/{scheduleRunId}:
+    parameters: [ { $ref: "#/components/parameters/scheduleRunId" } ]
+    get:
+      operationId: getScheduleRun
+      description: One start of a schedule with what its agents did, the files it changed and the agent runs behind it.
+      responses:
+        "200": { description: The run, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleRunDetail" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /schedule-runs/{scheduleRunId}/cancel:
+    parameters: [ { $ref: "#/components/parameters/scheduleRunId" } ]
+    post:
+      operationId: cancelScheduleRun
+      description: Stop a work run that is still being done. Nothing of it is merged.
+      responses:
+        "200": { description: The run, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleRun" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/schedules:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listProjectSchedules
+      responses:
+        "200": { description: Schedules, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Schedule" } } } } }
+    post:
+      operationId: createSchedule
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleCreate" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+  /projects/{projectId}/chat-reads:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listChatReads
+      description: When the signed-in user last read each chat of the project. Shared by all their devices.
+      responses:
+        "200": { description: Read marks, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ChatRead" } } } } }
+    post:
+      operationId: markChatRead
+      description: Record that the signed-in user has read a chat up to a time.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ChatReadInput" } } } }
+      responses:
+        "200": { description: The read mark, content: { application/json: { schema: { $ref: "#/components/schemas/ChatRead" } } } }
+  /projects/{projectId}/tasks:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listProjectTasks
+      description: Every task of the project's tickets, by the reference used in chat and plans.
+      responses:
+        "200": { description: Tasks, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/TaskWait" } } } } }
+  /tickets/{ticketId}/messages:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    get:
+      operationId: listMessages
+      responses:
+        "200": { description: Thread, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Message" } } } } }
+    post:
+      operationId: postMessage
+      description: >
+        Post to the ticket thread. "@slug" addresses an agent: a running agent
+        receives it mid-task; otherwise the agent answers from the records.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BodyInput" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Message" } } } }
+  /tickets/{ticketId}/runs:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    get:
+      operationId: listRuns
+      responses:
+        "200": { description: Agent runs, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Run" } } } } }
+  /tickets/{ticketId}/decisions:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    get:
+      operationId: listDecisions
+      responses:
+        "200": { description: Decision records, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Decision" } } } } }
+  /projects/{projectId}/artifacts:
+    parameters: [ { $ref: "#/components/parameters/projectId" } ]
+    get:
+      operationId: listProjectArtifacts
+      description: The files the agents produced across the project's tickets, the newest copy of each path.
+      responses:
+        "200": { description: Artifacts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Artifact" } } } } }
+  /tickets/{ticketId}/artifacts:
+    parameters: [ { $ref: "#/components/parameters/ticketId" } ]
+    get:
+      operationId: listArtifacts
+      responses:
+        "200": { description: Artifacts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Artifact" } } } } }
+  /artifacts/{artifactId}/shares:
+    parameters: [ { $ref: "#/components/parameters/artifactId" } ]
+    get:
+      operationId: listArtifactShares
+      description: Who this artifact is shared with, and its links, that still give access. Only the project's owner may ask.
+      responses:
+        "200": { description: Shares, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Share" } } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createArtifactShare
+      description: >
+        Share an artifact outside its project: with a person who has an
+        account, or through a link anyone holding it can open without signing
+        in. Only the project's owner may. What is shared is the artifact as it
+        is now, as the owner sees it: text as a copy, a file that is not text
+        (a PDF) at its current commit. Later changes in the project do not
+        change what was shared. Sharing the same artifact with the same person
+        again returns the share there is. For a
+        link, the response carries its address in `url`; it is shown this
+        once and cannot be read again.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ShareCreate" } } } }
+      responses:
+        "201": { description: The share, content: { application/json: { schema: { $ref: "#/components/schemas/Share" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /shares/{shareId}:
+    parameters: [ { name: shareId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    delete:
+      operationId: deleteShare
+      description: Stop sharing. Whoever shared it, the project's owner and the platform's admin may. A link stops working at once.
+      responses:
+        "204": { description: Stopped }
+        "404": { $ref: "#/components/responses/Error" }
+  /shares/{shareId}/file:
+    parameters: [ { name: shareId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      operationId: getShareFile
+      description: What was shared, for the person it was shared with or whoever shared it. A download; a PDF is shown in place.
+      responses:
+        "200": { description: The content, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /shared-with-me:
+    get:
+      operationId: listSharedWithMe
+      description: What other people have shared with the caller and still share, newest first.
+      responses:
+        "200": { description: Shares, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Share" } } } } }
+  /artifacts/{artifactId}/file:
+    parameters: [ { $ref: "#/components/parameters/artifactId" } ]
+    get:
+      operationId: getArtifactFile
+      description: The bytes of a file artifact as it is on the project's main branch now. A PDF is sent to be shown in place; any other file is sent as a download. Use it for artifacts that carry a media_type, whose content field does not hold the file.
+      responses:
+        "200":
+          description: The file
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            application/octet-stream: { schema: { type: string, format: binary } }
+        "404": { $ref: "#/components/responses/Error" }
+  /runs/{runId}:
+    parameters: [ { $ref: "#/components/parameters/runId" } ]
+    get:
+      operationId: getRun
+      responses:
+        "200": { description: Run, content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /runs/{runId}/events:
+    parameters:
+      - { $ref: "#/components/parameters/runId" }
+      - { name: after, in: query, required: false, schema: { type: integer, format: int64 }, description: Return events with id greater than this. }
+    get:
+      operationId: listRunEvents
+      responses:
+        "200": { description: Transcript events, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/RunEvent" } } } } }
+  /runs/{runId}/stop:
+    parameters: [ { $ref: "#/components/parameters/runId" } ]
+    post:
+      operationId: stopRun
+      responses:
+        "200": { description: Run, content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+  /agents:
+    get:
+      operationId: listAgents
+      description: >
+        The agents the caller may see: the built-in team, their own agents,
+        and the agents of the owners of projects they are a member of. Runs,
+        failures and cost count only the projects the caller is in.
+      responses:
+        "200": { description: Agent registry, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Agent" } } } } }
+  /agents/{slug}:
+    parameters: [ { name: slug, in: path, required: true, schema: { type: string } } ]
+    get:
+      operationId: getAgent
+      responses:
+        "200": { description: Agent, content: { application/json: { schema: { $ref: "#/components/schemas/Agent" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateAgent
+      description: >
+        Change an agent. Only the fields sent change. The change applies to
+        the runs that start after it; a run under way finishes as it began.
+        Who may change which agent is the same as for its stage. The tools
+        and skills of a built-in agent cannot be changed.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AgentUpdate" } } } }
+      responses:
+        "200": { description: Agent, content: { application/json: { schema: { $ref: "#/components/schemas/Agent" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /agents/{slug}/reset:
+    parameters: [ { name: slug, in: path, required: true, schema: { type: string } } ]
+    post:
+      operationId: resetAgent
+      description: >
+        Give a built-in agent its original name, purpose and instructions
+        back. Its model stays. Admin only; 400 for an agent that is not built in.
+      responses:
+        "200": { description: Agent, content: { application/json: { schema: { $ref: "#/components/schemas/Agent" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /models:
+    get:
+      operationId: getModels
+      description: >
+        The model each tier stands for, and the models an agent can be set
+        to: those Anthropic offers the caller's own API key, so a new model
+        appears here when Anthropic releases it.
+      responses:
+        "200": { description: Models, content: { application/json: { schema: { $ref: "#/components/schemas/ModelCatalog" } } } }
+  /admin/models:
+    put:
+      operationId: setModelTiers
+      description: >
+        Hold default models at a chosen model, or let them follow the newest.
+        Every agent set to the default, in every project, uses it from its
+        next run. Admin only.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ModelTiersInput" } } } }
+      responses:
+        "200": { description: Models, content: { application/json: { schema: { $ref: "#/components/schemas/ModelCatalog" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /agents/{slug}/stage:
+    parameters: [ { name: slug, in: path, required: true, schema: { type: string } } ]
+    post:
+      operationId: setAgentStage
+      description: >
+        Move an agent through its lifecycle. Retiring requires a reason. An
+        agent is changed by whoever it belongs to: the built-in team by the
+        platform's admin, any other agent by its owner. 403 for someone who
+        sees the agent through a shared project but does not own it.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/StageInput" } } } }
+      responses:
+        "200": { description: Agent, content: { application/json: { schema: { $ref: "#/components/schemas/Agent" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /usage:
+    get:
+      operationId: getUsage
+      description: What the caller's projects spent on model calls, and the tokens used, sliced by day, project, agent and model.
+      responses:
+        "200": { description: Usage, content: { application/json: { schema: { $ref: "#/components/schemas/Usage" } } } }
+  /tutorials:
+    get:
+      operationId: listTutorials
+      description: >
+        The tutorials for people using the app, in reading order. Each explains
+        a part of the app in Markdown, addressed to the user.
+      responses:
+        "200": { description: Tutorials, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Tutorial" } } } } }
+  /fleet/summary:
+    get:
+      operationId: getFleetSummary
+      responses:
+        "200": { description: Fleet health and cost, content: { application/json: { schema: { $ref: "#/components/schemas/FleetSummary" } } } }
+  /notifications:
+    get:
+      operationId: listNotifications
+      responses:
+        "200": { description: Notifications, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Notification" } } } } }
+  /notifications/{notificationId}/read:
+    parameters: [ { name: notificationId, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      operationId: markNotificationRead
+      responses:
+        "204": { description: Marked }
+  /push/config:
+    get:
+      operationId: getPushConfig
+      responses:
+        "200": { description: Web push public key, content: { application/json: { schema: { $ref: "#/components/schemas/PushConfig" } } } }
+  /push/subscriptions:
+    post:
+      operationId: addPushSubscription
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PushSubscriptionInput" } } } }
+      responses:
+        "204": { description: Stored }
+  /stream:
+    get:
+      operationId: stream
+      description: >
+        Server-Sent Events. Each event has a name ("activity", "run_event",
+        "message", "notification") and a JSON data payload of type StreamEvent.
+        A client receives only the events of projects its user is a member of,
+        and that user's own notifications.
+      parameters:
+        - { name: ticket_id, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: project_id, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Event stream, content: { text/event-stream: { schema: { type: string } } } }
+components:
+  securitySchemes:
+    cookieAuth: { type: apiKey, in: cookie, name: __Host-session }
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    provider: { name: provider, in: path, required: true, schema: { type: string }, description: "A provider's id, as GET /me/api-keys gives it." }
+    projectId: { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+    scheduleId: { name: scheduleId, in: path, required: true, schema: { type: string, format: uuid } }
+    scheduleRunId: { name: scheduleRunId, in: path, required: true, schema: { type: string, format: uuid } }
+    briefId: { name: briefId, in: path, required: true, schema: { type: string, format: uuid } }
+    proposalId: { name: proposalId, in: path, required: true, schema: { type: string, format: uuid } }
+    ticketId: { name: ticketId, in: path, required: true, schema: { type: string, format: uuid } }
+    runId: { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+    artifactId: { name: artifactId, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        password_needs:
+          type: array
+          items: { $ref: "#/components/schemas/PasswordNeed" }
+          description: When a new password was refused, what it lacks.
+    PasswordNeed:
+      type: string
+      enum: [length, upper, lower, digit, symbol, spaces, too_long]
+      description: >
+        Something a new password lacks: length (fewer than min_length
+        characters), upper, lower, digit or symbol (none of that kind), spaces
+        (it holds whitespace), too_long (more than max_bytes).
+    PasswordPolicy:
+      type: object
+      required: [min_length, max_bytes, rules]
+      properties:
+        min_length: { type: integer, description: The fewest characters a new password may have. }
+        max_bytes: { type: integer, description: The most bytes a password may have. }
+        rules:
+          type: array
+          items: { $ref: "#/components/schemas/PasswordNeed" }
+          description: What a new password must have, in the order to show it. No whitespace is allowed besides.
+    AuthOptions:
+      type: object
+      required: [signup_open, email_signup, google, password_reset, password]
+      properties:
+        signup_open: { type: boolean, description: Whether new accounts are admitted. }
+        email_signup: { type: boolean, description: Whether an account can be made with an email link (sign-up open and email set up). }
+        google: { type: boolean, description: Whether Sign in with Google is set up. }
+        password_reset: { type: boolean, description: Whether a forgotten password can be reset by email. }
+        password: { $ref: "#/components/schemas/PasswordPolicy" }
+    SignInRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+        session_token: { type: boolean, description: Return a session token for a bearer header instead of setting the cookie. }
+    TwoFactorRequest:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, description: A code from the authenticator app, or a recovery code. }
+        challenge: { type: string, description: The challenge from the sign-in answer, for a client without the cookie. }
+        session_token: { type: boolean }
+    EmailRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string }
+    LinkRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, description: The token from the link's fragment. }
+    EmailLinkInfo:
+      type: object
+      required: [purpose, email]
+      properties:
+        purpose: { type: string, enum: [signup, reset] }
+        email: { type: string }
+    CompleteSignupRequest:
+      type: object
+      required: [token, name, password]
+      properties:
+        token: { type: string }
+        name: { type: string, description: 100 characters at most. }
+        password: { type: string }
+        session_token: { type: boolean }
+    ResetPasswordRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string }
+        password: { type: string }
+        session_token: { type: boolean }
+    SignedIn:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [signed_in, two_factor], description: two_factor means POST /auth/two-factor is next. }
+        session_token: { type: string, description: The session, when session_token was asked for. }
+        challenge: { type: string, description: The two-factor challenge, when session_token was asked for (a browser gets a cookie). }
+    ChatInput:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1 }
+        to: { type: string, description: Agent slug for a direct chat. Omit for the general chat. }
+    BodyInput:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1 }
+    User:
+      type: object
+      required: [id, email, name, timezone, is_admin]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        name: { type: string }
+        is_admin: { type: boolean, description: True for the person who runs this platform. }
+        timezone: { type: string, description: 'IANA timezone name, for example "Europe/Berlin". Empty until one is chosen; the platform then uses UTC.' }
+    UserUpdate:
+      type: object
+      properties:
+        timezone: { type: string, description: IANA timezone name. }
+    Project:
+      type: object
+      required: [id, name, slug, description, test_command, budget_usd, spent_usd, tickets_needing_you, tickets_working, created_at, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        role: { $ref: "#/components/schemas/ProjectRole" }
+        description: { type: string }
+        test_command: { type: string, description: Shell command the Integrator runs before merging. Empty means none. }
+        budget_usd: { type: number, format: double, description: Hard budget. Work pauses when spend reaches it. }
+        spent_usd: { type: number, format: double }
+        tickets_needing_you: { type: integer, description: "How many of its tickets wait for the customer: those whose queue is needs_you." }
+        tickets_working: { type: integer, description: "How many of its tickets are being worked on: those whose queue is working." }
+        created_at: { type: string, format: date-time }
+    ApiKeys:
+      type: object
+      required: [keys, ready]
+      properties:
+        keys: { type: array, items: { $ref: "#/components/schemas/ApiKey" }, description: One entry per provider, saved or not. }
+        ready: { type: boolean, description: Whether the key that pays for the caller's default models is saved and works. }
+    ApiKey:
+      type: object
+      required: [provider, name, prefix, console_url, set, default]
+      properties:
+        provider: { type: string, description: "The provider's id, such as anthropic or openai." }
+        name: { type: string, description: The provider's name for people. }
+        prefix: { type: string, description: What every key of this provider begins with. }
+        console_url: { type: string, description: Where a person creates a key. }
+        set: { type: boolean, description: False when the caller has saved no key for this provider. The fields after default are then absent. }
+        default: { type: boolean, description: Whether the caller's default models are this provider's. }
+        last4: { type: string, description: The key's last four characters, to tell it from another. }
+        status: { $ref: "#/components/schemas/ApiKeyStatus" }
+        checked_at: { type: string, format: date-time }
+        problem: { type: string, description: What the provider said when it last refused the key. }
+    ProjectCode:
+      type: object
+      required: [url, clone_command, can_push, untouched, local_certificate]
+      properties:
+        url: { type: string, description: The project's git address. }
+        clone_command: { type: string }
+        can_push: { type: boolean, description: Whether the caller may push, which only the owner may. }
+        push_commands: { type: array, items: { type: string }, description: "What the owner runs in a repository of theirs to push it here, in order." }
+        untouched: { type: boolean, description: "For the owner: nothing was done in the project yet, so a push may put another repository's history in place of its first commit." }
+        local_certificate: { type: boolean, description: The address has a certificate this computer made, which git must be told to trust once. }
+        token_created_at: { type: string, format: date-time, description: When the caller's access token was made; absent when they have none. }
+        token_used_at: { type: string, format: date-time }
+    CodeToken:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    DefaultProviderInput:
+      type: object
+      required: [provider]
+      properties:
+        provider: { type: string }
+    ApiKeyStatus:
+      type: string
+      enum: [valid, invalid, out_of_credit]
+      description: >
+        valid: the provider accepts it. invalid: the provider refused it; replace it.
+        out_of_credit: its account has no credit left; add credit, then check
+        again. Work paid with a key that is not valid is paused.
+    ApiKeyInput:
+      type: object
+      required: [key]
+      properties:
+        key: { type: string, minLength: 20 }
+    Payer:
+      type: object
+      required: [user_id, name, you]
+      description: The person whose API key pays for a ticket's model calls. A ticket has exactly one.
+      properties:
+        user_id: { type: string, format: uuid }
+        name: { type: string }
+        you: { type: boolean, description: True when it is the caller. }
+    ProjectRole:
+      type: string
+      enum: [owner, member]
+      description: >
+        The caller's role in the project. The owner is who the project belongs
+        to and may change its settings and members; a member may do everything
+        else.
+    Member:
+      type: object
+      required: [user_id, name, email, role, added_at]
+      properties:
+        user_id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/ProjectRole" }
+        added_at: { type: string, format: date-time }
+    InviteCreate:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, minLength: 3, description: The address the person signs in with. }
+    Invite:
+      type: object
+      description: An invitation as the project's owner sees it.
+      required: [id, email, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        created_at: { type: string, format: date-time }
+    Invitation:
+      type: object
+      description: An invitation as the invited person sees it.
+      required: [id, project_name, invited_by, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        project_name: { type: string }
+        invited_by: { type: string }
+        created_at: { type: string, format: date-time }
+    AccountDelete:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, description: The caller's own email address, typed to confirm. }
+    AccountStatus:
+      type: string
+      enum: [active, suspended]
+    Account:
+      type: object
+      required: [id, name, email, status, is_admin, created_at, projects, live_runs, paid_month_usd, worker_hours_month, live_shares]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        status: { $ref: "#/components/schemas/AccountStatus" }
+        is_admin: { type: boolean }
+        created_at: { type: string, format: date-time }
+        projects: { type: integer, description: Projects they own. }
+        live_runs: { type: integer, description: Agent runs their key pays for right now. }
+        paid_month_usd: { type: number, format: double, description: What their key was charged this month, by Anthropic and not by the platform. }
+        worker_hours_month: { type: number, format: double, description: Hours of worker time their runs used this month. This is what they cost the platform. }
+        live_shares: { type: integer, description: Things they share now. }
+    PlatformSettings:
+      type: object
+      required: [signup_open]
+      properties:
+        signup_open: { type: boolean, description: Whether a person who has no account yet may create one. }
+        email_ready: { type: boolean, readOnly: true, description: Whether the platform can send email (SMTP_* in .env). Creating an account with an email address and resetting a password need it. }
+        google_ready: { type: boolean, readOnly: true, description: Whether Sign in with Google is set up (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env). }
+    SignInMethods:
+      type: object
+      required: [email, has_password, google, google_available, two_factor, recovery_codes_left]
+      properties:
+        email: { type: string, description: The address the caller signs in with. }
+        has_password: { type: boolean, description: False for an account made with Google that never chose a password. }
+        google: { type: boolean, description: Whether a Google account is connected (POST /me/google/connect). }
+        google_available: { type: boolean, description: Whether Sign in with Google is set up on this platform, so a Google account can be connected. }
+        google_email: { type: string, description: The connected Google account's address, which may differ from the address the caller signs in with. Empty when none is connected. }
+        two_factor: { type: boolean, description: Whether sign-in asks for a code from an authenticator app. }
+        recovery_codes_left: { type: integer, description: Unused recovery codes. }
+    PasswordCheck:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, description: The caller's current password. }
+    Redirect:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, description: Where to send the browser. }
+    PasswordChange:
+      type: object
+      required: [password]
+      properties:
+        current: { type: string, description: The current password. Required when the caller has one. }
+        password: { type: string, description: "A new password, held to the rules in GET /auth/options (password)." }
+    TwoFactorSetup:
+      type: object
+      required: [secret, uri, qr_code]
+      properties:
+        secret: { type: string, description: The secret in base32, to type into an app that cannot scan. }
+        uri: { type: string, description: The otpauth:// address the QR code holds. }
+        qr_code: { type: string, description: A PNG image of the QR code, as a data URL. }
+    TwoFactorCode:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, description: Six digits from the authenticator app, or a recovery code. }
+    RecoveryCodes:
+      type: object
+      required: [codes]
+      properties:
+        codes: { type: array, items: { type: string }, description: Each works once in place of a code from the app. }
+    ProjectCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+        git_url: { type: string, description: Optional public repository to import. Empty starts a new repository. }
+        test_command: { type: string }
+        budget_usd: { type: number, format: double }
+    ProjectUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        test_command: { type: string }
+        budget_usd: { type: number, format: double }
+    MemoryEntry:
+      type: object
+      required: [id, body, source, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        body: { type: string }
+        source: { type: string, enum: [user, agent] }
+        created_at: { type: string, format: date-time }
+    BriefFileInput:
+      type: object
+      required: [name, data]
+      properties:
+        name: { type: string, description: "File name; .txt, .md or .pdf decide the type." }
+        media_type: { type: string, description: "text/plain, text/markdown or application/pdf. Optional when the name says." }
+        data: { type: string, format: byte, description: The file's contents, base64. }
+    BriefCreate:
+      type: object
+      properties:
+        title: { type: string, description: Optional. The manager names the brief when empty. }
+        body: { type: string, description: "The idea or specification as text. Required unless files are given." }
+        files: { type: array, items: { $ref: "#/components/schemas/BriefFileInput" } }
+    BriefUpdate:
+      type: object
+      properties:
+        max_open: { type: integer, minimum: 1, maximum: 10, description: How many tickets from this brief may be open at once. }
+        order: { type: array, items: { type: string }, description: Every proposal key of the brief, in the new order. }
+    BriefFile:
+      type: object
+      required: [id, name, media_type, size]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        media_type: { type: string }
+        size: { type: integer }
+    BriefStatus:
+      type: string
+      enum: [drafting, review, approved, failed]
+      description: "drafting: the manager is proposing tickets. review: the customer decides. approved: tickets open as earlier ones finish. failed: no breakdown could be made (see error; retry)."
+    BriefProgress:
+      type: object
+      required: [total, done, open, waiting]
+      description: Counts of the proposed tickets that are not dropped.
+      properties:
+        total: { type: integer }
+        done: { type: integer, description: Done or cancelled. }
+        open: { type: integer }
+        waiting: { type: integer, description: Not opened yet. }
+    Brief:
+      type: object
+      required: [id, project_id, title, body, status, needs_you, summary, questions, uncovered, max_open, files, proposals, progress, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        project_id: { type: string, format: uuid }
+        title: { type: string }
+        body: { type: string, description: The text the customer wrote. }
+        status: { $ref: "#/components/schemas/BriefStatus" }
+        needs_you: { type: boolean, description: True when the customer owes a decision (review) or must act on a failure. }
+        summary: { type: string, description: The manager's summary of the brief and how it was split. }
+        questions: { type: array, items: { type: string }, description: What the manager needs the customer to answer. }
+        uncovered: { type: array, items: { type: string }, description: Parts of the brief no ticket covers, with the reason. }
+        feedback: { type: string, description: The customer's comment while the manager revises. }
+        error: { type: string }
+        max_open: { type: integer }
+        files: { type: array, items: { $ref: "#/components/schemas/BriefFile" } }
+        proposals: { type: array, items: { $ref: "#/components/schemas/Proposal" }, description: In order. }
+        progress: { $ref: "#/components/schemas/BriefProgress" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ProposalState:
+      type: string
+      enum: [proposed, dropped, waiting, next, open, done, cancelled]
+      description: "proposed: in a breakdown not yet approved. dropped: left out by the customer. waiting: approved, waits for the tickets in waits_for to be done. next: opens as soon as fewer than max_open tickets of the brief are open. open: its ticket is open. done, cancelled: its ticket ended."
+    Proposal:
+      type: object
+      required: [id, brief_id, key, title, request, source, after, state, waits_for, editable]
+      properties:
+        id: { type: string, format: uuid }
+        brief_id: { type: string, format: uuid }
+        key: { type: string, description: "P1, P2, …: how other proposals of the brief refer to it." }
+        title: { type: string }
+        request: { type: string, description: What the ticket's intake receives. }
+        source: { type: string, description: Where in the brief it comes from. }
+        after: { type: array, items: { type: string }, description: Keys of the proposals whose tickets must be done before this one opens. }
+        state: { $ref: "#/components/schemas/ProposalState" }
+        waits_for: { type: array, items: { type: string }, description: The keys in after that are not done yet. }
+        editable: { type: boolean, description: True while it has not opened and the customer may edit, drop or restore it. }
+        ticket_id: { type: string, format: uuid }
+        ticket_number: { type: integer }
+        ticket_status: { $ref: "#/components/schemas/TicketStatus" }
+    ProposalInput:
+      type: object
+      properties:
+        title: { type: string }
+        request: { type: string }
+        after: { type: array, items: { type: string } }
+        dropped: { type: boolean, description: True drops the proposal, false restores it. }
+    TicketBrief:
+      type: object
+      required: [brief_id, title, key]
+      description: The brief a ticket was opened from.
+      properties:
+        brief_id: { type: string, format: uuid }
+        title: { type: string }
+        key: { type: string }
+        source: { type: string }
+    TicketStatus:
+      type: string
+      enum: [intake, story_review, planning, agent_review, plan_review, in_progress, acceptance, done, failed, cancelled]
+    Story:
+      type: object
+      required: [title, narrative, acceptance_tests]
+      properties:
+        title: { type: string }
+        narrative: { type: string }
+        acceptance_tests: { type: array, items: { type: string } }
+    AcceptanceCheck:
+      type: object
+      required: [test, result, evidence]
+      description: What the automatic check found for one acceptance test.
+      properties:
+        test: { type: string, description: "The acceptance test, as the story words it." }
+        result: { type: string, enum: [pass, fail, cannot_check], description: "pass: the agent verified it, so the customer need not. fail: the agent saw it not hold. cannot_check: it needs the customer, for example a judgement of how something looks." }
+        evidence: { type: string, description: What the agent ran or read and what it saw. }
+    Ticket:
+      type: object
+      required: [id, project_id, number, title, request, status, queue, phase, progress, cost_usd, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        project_id: { type: string, format: uuid }
+        phase: { $ref: "#/components/schemas/TicketPhase" }
+        failed_from: { $ref: "#/components/schemas/TicketStatus" }
+        progress: { $ref: "#/components/schemas/TaskProgress" }
+        schedule_id: { type: string, format: uuid, description: The schedule that created this ticket, if any. }
+        schedule_name: { type: string }
+        agent: { type: string, description: The agent the customer asked to handle this ticket, if any. }
+        queue: { type: string, enum: [needs_you, working, finished, cancelled], description: "Which list the ticket belongs in: waiting for the customer (a review step, a failure, or paused), being worked on, finished (done), or cancelled." }
+        number: { type: integer }
+        title: { type: string }
+        request: { type: string }
+        status: { $ref: "#/components/schemas/TicketStatus" }
+        paused_reason: { type: string, description: Set while work is paused, for example when the budget is reached. }
+        error: { type: string }
+        cost_usd: { type: number, format: double }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    TicketPhase:
+      type: string
+      enum: [working, review, paused, failed, done, cancelled]
+      description: "What the ticket needs right now, in one word: agents are working, the customer owes a decision at a review step, work is paused, it failed, or it ended. Clients choose what to show first from this, not from the status."
+    TaskProgress:
+      type: object
+      required: [total, done, active, failed]
+      properties:
+        total: { type: integer }
+        done: { type: integer }
+        active: { type: integer, description: Tasks an agent is implementing, reviewing or integrating. }
+        failed: { type: integer }
+    TicketStep:
+      type: object
+      required: [status, gate, optional, state]
+      properties:
+        status: { $ref: "#/components/schemas/TicketStatus" }
+        gate: { type: boolean, description: True when the customer decides at this step. }
+        optional: { type: boolean, description: True when the step only happens for some tickets. }
+        state: { type: string, enum: [past, current, failed, todo], description: "Where the ticket is relative to this step. A failed ticket marks the step it failed at; a cancelled one marks none." }
+    TicketActions:
+      type: object
+      required: [review, retry, cancel]
+      description: What the customer may do with the ticket right now.
+      properties:
+        review: { type: boolean, description: Approve or comment at the current review step. }
+        retry: { type: boolean }
+        cancel: { type: boolean }
+    TicketFailure:
+      type: object
+      required: [message, tasks]
+      properties:
+        step: { $ref: "#/components/schemas/TicketStatus" }
+        message: { type: string }
+        tasks: { type: array, items: { $ref: "#/components/schemas/FailedTask" }, description: The tasks that failed. Empty when the ticket failed outside a task. }
+    FailedTask:
+      type: object
+      required: [key, title, message]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        message: { type: string }
+        run_id: { type: string, format: uuid, description: The task's most recent run, where the evidence usually is. }
+    ActiveRun:
+      type: object
+      required: [id, agent_slug, purpose, status, since]
+      properties:
+        id: { type: string, format: uuid }
+        agent_slug: { type: string }
+        purpose: { type: string }
+        status: { $ref: "#/components/schemas/RunStatus" }
+        since: { type: string, format: date-time, description: When the run started, or when it was queued if it has not started. }
+    TicketCreate:
+      type: object
+      required: [request]
+      properties:
+        request: { type: string, minLength: 1 }
+        agent: { type: string, description: Slug of the agent that should do the work. Omit to let the planner decide. }
+        new_agent: { type: string, description: Describe a new agent to handle this ticket. The team builder defines it and it waits for approval at the agent review step. }
+    TicketDetail:
+      allOf:
+        - $ref: "#/components/schemas/Ticket"
+        - type: object
+          required: [tasks, pending_agents, steps, actions, active_runs, payer]
+          properties:
+            payer: { $ref: "#/components/schemas/Payer" }
+            steps: { type: array, items: { $ref: "#/components/schemas/TicketStep" }, description: The whole flow in order, with where this ticket is. }
+            actions: { $ref: "#/components/schemas/TicketActions" }
+            active_runs: { type: array, items: { $ref: "#/components/schemas/Run" }, description: Runs that are queued or running, oldest first. }
+            failure: { $ref: "#/components/schemas/TicketFailure" }
+            story: { $ref: "#/components/schemas/Story" }
+            acceptance_checks: { type: array, items: { $ref: "#/components/schemas/AcceptanceCheck" }, description: "Present at the acceptance step and after, when an agent checked the finished work: one entry per acceptance test of the story, in the same order. The customer confirms only the tests whose result is not pass. Absent when no check finished; the customer then confirms every test." }
+            plan_summary: { type: string }
+            overlaps: { type: array, items: { $ref: "#/components/schemas/Overlap" }, description: Where the plan touches the same ground as other tickets of the project. }
+            tasks: { type: array, items: { $ref: "#/components/schemas/Task" } }
+            pending_agents: { type: array, items: { $ref: "#/components/schemas/Agent" }, description: New agent definitions waiting for approval at the agent_review gate. }
+            brief: { $ref: "#/components/schemas/TicketBrief" }
+    TaskStatus:
+      type: string
+      enum: [pending, ready, implementing, reviewing, security_review, integrating, done, failed, cancelled]
+      description: "security_review: the reviewer approved it and the security agent is checking the change before it is merged."
+    Task:
+      type: object
+      required: [id, key, title, description, skill, agent_slug, model_tier, acceptance, status, depends_on, waits_for, blocked_by, review_rounds, cost_usd]
+      description: Tasks are listed in plan order.
+      properties:
+        id: { type: string, format: uuid }
+        active_run: { $ref: "#/components/schemas/ActiveRun" }
+        blocked_by: { type: array, items: { $ref: "#/components/schemas/TaskWait" }, description: "For a pending task, the tasks of this or another ticket that still have to finish before it can start. Empty otherwise." }
+        error: { type: string, description: Why the task failed. }
+        key: { type: string, description: Short id unique within the ticket, for example T1. }
+        title: { type: string }
+        description: { type: string }
+        skill: { type: string }
+        agent_slug: { type: string }
+        model_tier: { type: string, enum: [opus, sonnet, haiku] }
+        model: { type: string, description: "The id of the model the task runs on: the one its tier stands for now, or its agent's own when the planner does not pick that agent's model." }
+        acceptance: { type: string }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+        depends_on: { type: array, items: { type: string } }
+        waits_for: { type: array, items: { $ref: "#/components/schemas/TaskWait" }, description: Tasks of other tickets that must be merged before this one starts. }
+        review_rounds: { type: integer }
+        result_summary: { type: string }
+        cost_usd: { type: number, format: double }
+    TaskWait:
+      type: object
+      required: [ref, ticket_number, key, title, status]
+      properties:
+        ref: { type: string, description: 'The task as the plan names it, for example "#3/T2".' }
+        ticket_id: { type: string, format: uuid }
+        ticket_number: { type: integer }
+        key: { type: string }
+        title: { type: string }
+        status: { type: string, description: 'The other task''s status, "gone" when a task of another ticket no longer exists and so no longer blocks, or "missing" when a task this one depends on was never planned.' }
+    Overlap:
+      type: object
+      required: [ticket_number, title, note]
+      properties:
+        ticket_id: { type: string, format: uuid }
+        ticket_number: { type: integer }
+        title: { type: string }
+        note: { type: string, description: What the tickets share and how the plan deals with it. }
+    ReviewInput:
+      type: object
+      required: [approve]
+      properties:
+        approve: { type: boolean }
+        feedback: { type: string, description: The customer's comment. Required when approve is false. }
+    Message:
+      type: object
+      required: [id, project_id, author_kind, author, body, channel, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        project_id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid, description: The ticket the message is about, when it is about one. }
+        ticket_number: { type: integer }
+        channel: { type: string, description: Empty for the project's general chat, or an agent's slug for the direct chat with that agent. }
+        author_kind: { type: string, enum: [user, agent, system] }
+        author: { type: string }
+        recipient: { type: string, description: Agent slug or "user" for a directed message. Empty for a thread post. }
+        body: { type: string }
+        reconstruction: { type: boolean, description: True when an answer is not backed by a decision record. }
+        created_at: { type: string, format: date-time }
+    RunStatus:
+      type: string
+      enum: [queued, running, succeeded, failed, cancelled, stuck]
+    Run:
+      type: object
+      description: One agent run. It belongs to a ticket, or to one start of a work schedule (schedule_run_id).
+      required: [id, agent_slug, purpose, provider, model, status, input_tokens, output_tokens, cost_usd, turns, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid }
+        schedule_run_id: { type: string, format: uuid }
+        task_id: { type: string, format: uuid }
+        task_key: { type: string }
+        agent_slug: { type: string }
+        purpose: { type: string, enum: [intake, plan, create_agent, implement, review, security, integrate, accept, report, answer] }
+        provider: { type: string }
+        model: { type: string }
+        status: { $ref: "#/components/schemas/RunStatus" }
+        result: { type: string }
+        error: { type: string }
+        input_tokens: { type: integer, format: int64 }
+        output_tokens: { type: integer, format: int64 }
+        cost_usd: { type: number, format: double }
+        turns: { type: integer }
+        created_at: { type: string, format: date-time }
+        started_at: { type: string, format: date-time }
+        finished_at: { type: string, format: date-time }
+    RunEvent:
+      type: object
+      required: [id, run_id, seq, ts, type, payload]
+      properties:
+        id: { type: integer, format: int64 }
+        run_id: { type: string, format: uuid }
+        seq: { type: integer }
+        ts: { type: string, format: date-time }
+        type: { type: string, description: "run.started, agent.message, tool.call, tool.result or run.completed" }
+        payload: { type: object, additionalProperties: true }
+    Decision:
+      type: object
+      required: [id, ticket_id, agent_slug, title, decision, rationale, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid }
+        task_key: { type: string }
+        agent_slug: { type: string }
+        title: { type: string }
+        decision: { type: string }
+        rationale: { type: string }
+        alternatives: { type: string }
+        created_at: { type: string, format: date-time }
+    Artifact:
+      type: object
+      description: A ticket's working document, or a file that a ticket or a schedule run produced.
+      required: [id, kind, name, content, supporting, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid, description: The ticket that produced it. Empty for a file a schedule run made. }
+        schedule_id: { type: string, format: uuid, description: For a file a schedule run made, the schedule. }
+        schedule_name: { type: string }
+        task_key: { type: string }
+        kind: { type: string, description: "file for something the agents produced (name is its path, content its text), or a working document: story, plan, handoff, review, security or integration" }
+        name: { type: string }
+        content: { type: string }
+        media_type: { type: string, enum: [application/pdf], description: "Set for a file that is not text. Its content field holds only a note; show the file itself from /artifacts/{id}/file." }
+        supporting: { type: boolean, description: "True for files that support the work rather than being its result: tests, fixtures, scripts and dotfiles. Clients list these separately." }
+        created_at: { type: string, format: date-time }
+    ShareMode:
+      type: string
+      enum: [user, link]
+      description: "user: one named person, who opens it signed in. link: anyone who holds the link, without signing in."
+    Person:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string }
+        email: { type: string }
+    ShareCreate:
+      type: object
+      required: [mode]
+      properties:
+        mode: { $ref: "#/components/schemas/ShareMode" }
+        email: { type: string, description: "For mode user: the address the person signs in with." }
+        expires_in_days: { type: integer, minimum: 1, maximum: 3650, description: Omit to share until it is stopped. }
+    Share:
+      type: object
+      required: [id, kind, name, project_name, mode, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, description: "The artifact's kind: file, or a working document such as story or plan." }
+        name: { type: string, description: A file's path, or a document's name. }
+        project_name: { type: string }
+        ticket_number: { type: integer, description: "The ticket the artifact came from, for the owner. Documents of different tickets have the same names." }
+        mode: { $ref: "#/components/schemas/ShareMode" }
+        media_type: { type: string, description: Set for a file that is not text, as on Artifact. }
+        shared_with: { $ref: "#/components/schemas/Person" }
+        shared_by: { type: string, description: Who shared it, for the person it was shared with. }
+        url: { type: string, description: "For a link, its address. Present only in the response that created it." }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+    ScheduleKind:
+      type: string
+      enum: [reminder, briefing, work]
+      description: "What happens at each start. reminder: a notification with the instruction as its text, no agent runs. briefing: one agent writes a short update in its chat. work: a run with nobody in between: the schedule's agent does the instruction in the project's files, the reviewer checks the change and it is merged. No ticket is opened."
+    ScheduleWhen:
+      type: object
+      required: [times]
+      properties:
+        days: { type: array, items: { type: string }, description: 'Days it repeats on, from mon, tue, wed, thu, fri, sat, sun. Ignored when once_date is set.' }
+        times: { type: array, items: { type: string }, description: 'Times of day as HH:MM, 24-hour, in the timezone. Several are allowed, at least an hour apart.' }
+        once_date: { type: string, description: 'YYYY-MM-DD for a schedule that starts on one date only.' }
+        timezone: { type: string, description: IANA name. Defaults to the user's timezone. }
+    SchedulePreview:
+      type: object
+      required: [sentence, timezone, upcoming]
+      properties:
+        sentence: { type: string, description: 'The timetable in words, for example "Every weekday at 07:30".' }
+        timezone: { type: string }
+        upcoming: { type: array, items: { type: string, format: date-time }, description: The next three starts. }
+    ScheduleCreate:
+      allOf:
+        - $ref: "#/components/schemas/ScheduleWhen"
+        - type: object
+          required: [kind, instruction]
+          properties:
+            kind: { $ref: "#/components/schemas/ScheduleKind" }
+            name: { type: string, description: Defaults to the first words of the instruction. }
+            instruction: { type: string, minLength: 1, description: "The reminder's text, what the briefing should cover, or everything the agent does on each work run. A work instruction is checked by the security agent before the schedule is saved; a refusal is a 400 with the reason." }
+            agent: { type: string, description: 'Agent slug: who writes a briefing (default manager), or the approved agent that does the work (default builder).' }
+            all_projects: { type: boolean, description: Briefing only. Cover every project, not just this one. }
+            web_search: { type: boolean, description: Briefing only. Let the agent search the web. }
+            max_run_usd: { type: number, format: double, description: Work only. A run that reaches this stops without merging. Defaults to 3. }
+            allowed_hosts: { type: array, items: { type: string }, maxItems: 20, description: "Work only. Sites its runs may reach on the internet, such as example.com; each also allows its subdomains. Every other connection is refused. Empty: no internet. A change is checked by the security agent like the instruction." }
+            monthly_usd: { type: number, format: double, description: The schedule pauses itself when it has spent this in a calendar month. }
+    ScheduleUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        instruction: { type: string }
+        days: { type: array, items: { type: string } }
+        times: { type: array, items: { type: string } }
+        once_date: { type: string }
+        timezone: { type: string }
+        agent: { type: string }
+        all_projects: { type: boolean }
+        web_search: { type: boolean }
+        max_run_usd: { type: number, format: double }
+        monthly_usd: { type: number, format: double }
+        allowed_hosts: { type: array, items: { type: string }, maxItems: 20 }
+    Schedule:
+      type: object
+      required: [id, project_id, project_name, name, kind, instruction, agent, all_projects, web_search, days, times, timezone, sentence, state, upcoming, max_run_usd, allowed_hosts, spent_month_usd, runs, created_by, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        project_id: { type: string, format: uuid }
+        project_name: { type: string }
+        name: { type: string }
+        kind: { $ref: "#/components/schemas/ScheduleKind" }
+        instruction: { type: string }
+        agent: { type: string, description: Agent slug. Empty only for a reminder. }
+        all_projects: { type: boolean }
+        web_search: { type: boolean }
+        days: { type: array, items: { type: string } }
+        times: { type: array, items: { type: string } }
+        once_date: { type: string }
+        timezone: { type: string }
+        sentence: { type: string, description: The timetable in words. }
+        state: { type: string, enum: [active, paused, ended] }
+        pause_reason: { type: string, description: Why it is paused, in words. }
+        next_at: { type: string, format: date-time }
+        upcoming: { type: array, items: { type: string, format: date-time }, description: The next three starts; empty unless active. }
+        last_run: { $ref: "#/components/schemas/ScheduleRun" }
+        max_run_usd: { type: number, format: double, description: Work only. A run that reaches this stops without merging. }
+        allowed_hosts: { type: array, items: { type: string }, description: "Work only. Sites its runs may reach, each with its subdomains. Empty: no internet." }
+        monthly_usd: { type: number, format: double }
+        spent_month_usd: { type: number, format: double }
+        runs: { type: integer, description: How many times it has started. }
+        created_by: { type: string, description: '"user" or the slug of the agent that created it from chat.' }
+        created_at: { type: string, format: date-time }
+    ScheduleRun:
+      type: object
+      required: [id, schedule_id, scheduled_for, origin, status, detail, agents, cost_usd, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        schedule_id: { type: string, format: uuid }
+        scheduled_for: { type: string, format: date-time }
+        origin: { type: string, enum: [schedule, manual] }
+        status: { type: string, enum: [started, waiting, finished, sent, failed, skipped, missed, cancelled], description: "started: agents are working on it. waiting: a ticket of an older work schedule waits for the customer. finished: done (for work: merged, or nothing needed changing). sent: a reminder or briefing went out. failed: nothing was merged; detail says why. skipped and missed: nothing ran; detail says why." }
+        detail: { type: string, description: What happened, in a sentence or two. }
+        step: { type: string, enum: [work, review, security, merge], description: "Work runs while started: work (the agent is doing it), review (the reviewer is checking it), security (the security agent is checking it for harm), merge (it is being merged)." }
+        handoff: { type: string, description: Work runs. What the agent says it did, how to verify it and notes. }
+        review: { type: string, description: Work runs. What the reviewer found. }
+        security: { type: string, description: Work runs. What the security agent found before the merge. }
+        blocked_hosts: { type: array, items: { type: string }, description: "Work runs. Sites its agents tried to reach that the schedule does not allow; the connections were refused." }
+        ticket_id: { type: string, format: uuid, description: Set only for runs of older work schedules, which opened tickets. }
+        ticket_number: { type: integer }
+        ticket_title: { type: string }
+        agents: { type: array, items: { type: string }, description: Slugs of the agents that handled this run. }
+        cost_usd: { type: number, format: double }
+        created_at: { type: string, format: date-time }
+    ScheduleRunDetail:
+      type: object
+      required: [run, schedule_name, runs, files]
+      properties:
+        run: { $ref: "#/components/schemas/ScheduleRun" }
+        schedule_name: { type: string }
+        project_id: { type: string, format: uuid }
+        runs: { type: array, items: { $ref: "#/components/schemas/Run" }, description: 'The agent runs of this start, oldest first. Their transcripts are at /runs/{runId}/events.' }
+        files: { type: array, items: { $ref: "#/components/schemas/Artifact" }, description: Files this run added or changed in the project, as they are now. }
+    ChatRead:
+      type: object
+      required: [channel, seen_at]
+      properties:
+        channel: { type: string, description: Empty for the general chat, or an agent's slug. }
+        seen_at: { type: string, format: date-time, description: Messages in this chat created after this time are unread. }
+    ChatReadInput:
+      type: object
+      required: [channel]
+      properties:
+        channel: { type: string }
+        seen_at: { type: string, format: date-time, description: Defaults to now. Never moves the mark backwards. }
+    AgentStage:
+      type: string
+      enum: [provisioning, testing, production, review, retired]
+    Agent:
+      type: object
+      required: [slug, name, purpose, owner, role, skills, provider, model, model_choice, planner_picks_model, edited, instructions, tools, image, stage, approved, created_by, runs, failed_runs, cost_usd, created_at, can_change]
+      properties:
+        can_change: { type: boolean, description: "Whether the caller may edit the agent and change its stage: the platform's admin for a built-in agent, its owner for any other." }
+        slug: { type: string }
+        name: { type: string }
+        purpose: { type: string }
+        owner: { type: string }
+        role: { type: string, enum: [intake, planner, agent_creator, implementer, reviewer, security, integrator, reporter] }
+        skills: { type: array, items: { type: string } }
+        provider: { type: string, enum: [claude, codex] }
+        model: { type: string, description: The id of the model the agent runs on now. }
+        model_choice: { type: string, description: "What the agent is set to: opus, sonnet or haiku for the model that tier stands for, or the id of one exact model." }
+        planner_picks_model: { type: boolean, description: "Implementers only: whether the planner picks the model of each ticket task by its difficulty. If false, the agent always runs on its own model." }
+        edited: { type: boolean, description: "Whether a built-in agent's name, purpose or instructions differ from the original. Always false for other agents." }
+        instructions: { type: string }
+        tools: { type: array, items: { type: string }, description: "Built-in tools it may use. Empty means all of them, except for the reporter, which uses none." }
+        image: { type: string }
+        stage: { $ref: "#/components/schemas/AgentStage" }
+        approved: { type: boolean }
+        created_by: { type: string, enum: [system, agent_creator, user] }
+        retire_reason: { type: string }
+        review_due: { type: boolean }
+        runs: { type: integer }
+        failed_runs: { type: integer }
+        cost_usd: { type: number, format: double }
+        created_at: { type: string, format: date-time }
+    AgentUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        purpose: { type: string, minLength: 1, maxLength: 2000 }
+        instructions: { type: string, minLength: 1, maxLength: 20000 }
+        model: { type: string, description: "opus, sonnet or haiku, or the id of one of the models in GET /models." }
+        planner_picks_model: { type: boolean, description: "Implementers only. Left out while model is given, it becomes false: the agent runs on the model chosen for it." }
+        skills: { type: array, items: { type: string }, maxItems: 20 }
+        tools: { type: array, items: { type: string }, description: "From tools in GET /models. Empty means all of them." }
+    ModelTierName:
+      type: string
+      enum: [opus, sonnet, haiku]
+    ModelOption:
+      type: object
+      required: [id, name, provider, provider_name]
+      description: The prices are absent when the platform does not know them yet.
+      properties:
+        provider: { type: string }
+        provider_name: { type: string }
+        id: { type: string }
+        name: { type: string }
+        input_usd: { type: number, format: double, description: Price of a million input tokens. }
+        output_usd: { type: number, format: double, description: Price of a million output tokens. }
+    ModelTier:
+      type: object
+      required: [tier, model, choices]
+      description: A default model. It stands for one model of each provider, and whoever pays decides the provider.
+      properties:
+        tier: { $ref: "#/components/schemas/ModelTierName" }
+        model: { $ref: "#/components/schemas/ModelOption" }
+        choices: { type: array, items: { $ref: "#/components/schemas/ModelTierChoice" }, description: What it stands for with each provider the caller has a key for. }
+    ModelTierChoice:
+      type: object
+      required: [provider, provider_name, model, automatic, options]
+      properties:
+        provider: { type: string }
+        provider_name: { type: string }
+        model: { $ref: "#/components/schemas/ModelOption" }
+        automatic: { type: boolean, description: True while it follows the newest model of its line; false when the admin chose one. }
+        options: { type: array, items: { $ref: "#/components/schemas/ModelOption" }, description: "The models it can be held at, newest first." }
+    ModelCatalog:
+      type: object
+      required: [tiers, available, tools, can_change]
+      properties:
+        tiers: { type: array, items: { $ref: "#/components/schemas/ModelTier" }, description: "The default models. model is what each stands for when the caller pays." }
+        available: { type: array, items: { $ref: "#/components/schemas/ModelOption" }, description: "Every model an agent can be set to: those the caller's keys can use, by provider, newest first. Empty when the list could not be read; note says why." }
+        note: { type: string }
+        tools: { type: array, items: { type: string }, description: The built-in tools an agent can be given. }
+        can_change: { type: boolean, description: "Whether the caller may change the tiers (the platform's admin)." }
+    ModelTiersInput:
+      type: object
+      required: [changes]
+      properties:
+        changes: { type: array, minItems: 1, items: { $ref: "#/components/schemas/ModelTierChange" } }
+    ModelTierChange:
+      type: object
+      required: [tier, provider]
+      properties:
+        tier: { $ref: "#/components/schemas/ModelTierName" }
+        provider: { type: string }
+        model: { type: string, description: The id of the model to hold it at. Left out, it follows the newest one. }
+    StageInput:
+      type: object
+      required: [stage]
+      properties:
+        stage: { $ref: "#/components/schemas/AgentStage" }
+        reason: { type: string }
+    UsageSlice:
+      type: object
+      required: [key, label, calls, input_tokens, output_tokens, cost_usd]
+      properties:
+        key: { type: string, description: "A date (YYYY-MM-DD), a project id, an agent slug, a model id, or today, month or all." }
+        label: { type: string }
+        calls: { type: integer, description: Model sessions and one-shot calls. }
+        input_tokens: { type: integer, format: int64, description: Input tokens, including cached ones. }
+        output_tokens: { type: integer, format: int64 }
+        cost_usd: { type: number, format: double }
+        budget_usd: { type: number, format: double, description: Set for projects. }
+    Tutorial:
+      type: object
+      required: [id, title, summary, body]
+      properties:
+        id: { type: string, description: "Stable, for links, e.g. getting-started." }
+        title: { type: string }
+        summary: { type: string, description: One sentence for a list of tutorials. }
+        body: { type: string, description: "Markdown. Links to other tutorials are written as /tutorials/{id}." }
+    Usage:
+      type: object
+      required: [totals, by_day, by_project, by_agent, by_model, paid_by_you]
+      properties:
+        totals: { type: array, items: { $ref: "#/components/schemas/UsageSlice" }, description: "Three rows: today, month, all. What the caller's projects spent, whoever's key paid." }
+        paid_by_you: { type: array, items: { $ref: "#/components/schemas/UsageSlice" }, description: "Three rows: today, month, all. What the caller's own API key was charged, in any project." }
+        by_day: { type: array, items: { $ref: "#/components/schemas/UsageSlice" }, description: The last 30 days, oldest first. }
+        by_project: { type: array, items: { $ref: "#/components/schemas/UsageSlice" } }
+        by_agent: { type: array, items: { $ref: "#/components/schemas/UsageSlice" } }
+        by_model: { type: array, items: { $ref: "#/components/schemas/UsageSlice" } }
+    FleetSummary:
+      type: object
+      required: [agents_total, agents_owned, orphans_reaped, running_runs, runs_24h, failed_runs_24h, error_rate_24h, stuck_runs_24h, mean_detect_seconds, spend_today_usd, spend_month_usd, active_runs, alerts]
+      properties:
+        agents_total: { type: integer }
+        agents_owned: { type: integer }
+        orphans_reaped: { type: integer, description: Containers found without a live run and removed, last 24 hours. }
+        running_runs: { type: integer }
+        runs_24h: { type: integer }
+        failed_runs_24h: { type: integer }
+        error_rate_24h: { type: number, format: double }
+        stuck_runs_24h: { type: integer }
+        mean_detect_seconds: { type: number, format: double, description: Mean time from an agent's last heartbeat to the failure being recorded. }
+        spend_today_usd: { type: number, format: double }
+        spend_month_usd: { type: number, format: double }
+        active_runs: { type: array, items: { $ref: "#/components/schemas/Run" } }
+        alerts: { type: array, items: { type: string } }
+    Notification:
+      type: object
+      required: [id, kind, title, body, read, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid }
+        url: { type: string, description: Where the notification leads when it is not about a ticket. }
+        kind: { type: string }
+        title: { type: string }
+        body: { type: string }
+        read: { type: boolean }
+        created_at: { type: string, format: date-time }
+    PushConfig:
+      type: object
+      required: [vapid_public_key]
+      properties:
+        vapid_public_key: { type: string }
+    PushSubscriptionInput:
+      type: object
+      required: [endpoint, keys]
+      properties:
+        endpoint: { type: string }
+        keys:
+          type: object
+          required: [p256dh, auth]
+          properties:
+            p256dh: { type: string }
+            auth: { type: string }
+    StreamEvent:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [activity, run_event, message, notification] }
+        project_id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid }
+        run_id: { type: string, format: uuid }
+        activity: { type: string, description: "What changed, for kind=activity: ticket, task, run, agent, schedule or brief. Refetch that resource." }
+        run_event: { $ref: "#/components/schemas/RunEvent" }
+        message: { $ref: "#/components/schemas/Message" }
+        notification: { $ref: "#/components/schemas/Notification" }

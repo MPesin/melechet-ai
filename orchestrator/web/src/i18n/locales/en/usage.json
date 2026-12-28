@@ -1,0 +1,47 @@
+{
+  "title": "Usage",
+  "intro": "Spend on model calls in the projects you are in: agent runs and chat answers. Agent runs report their own cost; reports and chat answers are estimated from token counts. The invoice from Anthropic or OpenAI is the final figure.",
+  "paidByYou": "Charged to your own API key, in any project: {{today}} today, {{month}} this month, {{all}} in all. The figures above are what your projects spent, whoever's key paid.",
+  "calls_one": "{{calls}} call",
+  "calls_other": "{{calls}} calls",
+  "tiles": {
+    "today": "Today",
+    "month": "This month",
+    "allTime": "All time",
+    "inputTokens": "Input tokens",
+    "inputTokensHint": "All time, cached included",
+    "outputTokens": "Output tokens",
+    "outputTokensHint": "All time"
+  },
+  "daily": {
+    "title": "Spend per day",
+    "hint": "Last 30 days, in US dollars.",
+    "nothingSpent": "Nothing was spent in the last 30 days.",
+    "readout_one": "{{day}} · {{calls}} call",
+    "readout_other": "{{day}} · {{calls}} calls",
+    "readoutHint": "Point at, tap or focus a bar for the day's figure.",
+    "showChart": "Show chart",
+    "showTable": "Show as table",
+    "day": "Day",
+    "spend": "Spend",
+    "calls": "Calls",
+    "barsLabel": "Spend per day, last 30 days",
+    "bar_one": "{{day}}: {{spend}}, {{count}} call",
+    "bar_other": "{{day}}: {{spend}}, {{count}} calls",
+    "today": "Today"
+  },
+  "breakdown": {
+    "byProject": "By project",
+    "byAgent": "By agent",
+    "byModel": "By model",
+    "budget": "Budget",
+    "budgetUsed": "{{budget}} ({{percent}}% used)",
+    "noBudget": "None",
+    "empty": "No usage yet.",
+    "name": "Name",
+    "spend": "Spend",
+    "calls": "Calls",
+    "inputTokens": "Input tokens",
+    "outputTokens": "Output tokens"
+  }
+}

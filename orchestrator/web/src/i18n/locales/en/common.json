@@ -1,0 +1,311 @@
+{
+  "app": {
+    "name": "Melechet AI",
+    "description": "Submit work to a team of AI agents, approve at gates and watch progress live.",
+    "home": "Melechet AI home",
+    "taglineHebrew": "מְלֶאכֶת מַחֲשָׁבֶת",
+    "tagline": "the craft of thoughtful work"
+  },
+  "nav": {
+    "label": "Main",
+    "projects": "Projects",
+    "fleet": "Fleet",
+    "usage": "Usage",
+    "schedules": "Schedules",
+    "tutorials": "Tutorials",
+    "menu": "Menu",
+    "skip": "Skip to content",
+    "openMenu": "Open menu",
+    "openMenuNeedsYou_one": "Open menu ({{count}} ticket needs you)",
+    "openMenuNeedsYou_other": "Open menu ({{count}} tickets need you)",
+    "closeMenu": "Close menu",
+    "collapseSidebar": "Collapse sidebar",
+    "resizeSidebar": "Resize the sidebar. Arrow keys resize, Home resets.",
+    "expandSidebar": "Expand sidebar",
+    "expandSidebarNeedsYou_one": "Expand sidebar ({{count}} ticket needs you)",
+    "expandSidebarNeedsYou_other": "Expand sidebar ({{count}} tickets need you)",
+    "breadcrumb": "Breadcrumb"
+  },
+  "account": {
+    "label": "Account",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "sharedWithMe": "Shared with me",
+    "admin": "Admin"
+  },
+  "infoTip": {
+    "label": "About {{topic}}"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "retry": "Retry",
+    "back": "Back",
+    "send": "Send",
+    "loading": "Loading…",
+    "tryAgain": "Try again"
+  },
+  "format": {
+    "none": "–",
+    "justNow": "just now",
+    "duration": {
+      "ms": "{{ms}}ms",
+      "s": "{{s}}s",
+      "ms2": "{{m}}m {{s}}s",
+      "hm": "{{h}}h {{m}}m",
+      "dh": "{{d}}d {{h}}h"
+    }
+  },
+  "errors": {
+    "unreachable": "Could not reach the server. Check your connection and try again.",
+    "requestFailed": "Request failed ({{status}})",
+    "requestFailedText": "Request failed ({{status}} {{statusText}})",
+    "generic": "Something went wrong."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "backToProjects": "Back to projects"
+  },
+  "sidePanel": {
+    "resize": "Resize the side panel. Arrow keys resize, Home resets.",
+    "resizeHint": "Drag to resize. Double-click to reset.",
+    "close": "Close panel"
+  },
+  "artifact": {
+    "label": "Artifact {{name}}",
+    "fromTicket": "from #{{number}}",
+    "fromSchedule": "from the schedule {{name}}",
+    "page": "Page",
+    "source": "Source",
+    "openInNewTab": "Open in a new tab",
+    "download": "Download",
+    "copy": "Copy",
+    "copied": "Copied",
+    "fullScreen": "Full screen"
+  },
+  "notifications": {
+    "label": "Notifications",
+    "labelUnread_one": "Notifications, {{count}} unread",
+    "labelUnread_other": "Notifications, {{count}} unread",
+    "markAllRead": "Mark all read",
+    "emptyTitle": "Nothing yet",
+    "emptyHint": "You will be told here when a ticket needs you.",
+    "unread": "Unread",
+    "openTicket": "Open ticket",
+    "open": "Open",
+    "push": {
+      "on": "Push notifications are on for this device.",
+      "enable": "Enable notifications",
+      "enabling": "Enabling…",
+      "blocked": "Notifications are blocked for this site. Allow them in your browser settings.",
+      "notGranted": "Notification permission was not granted.",
+      "incomplete": "The browser returned an incomplete push subscription."
+    }
+  },
+  "repeatMark": {
+    "scheduled": "scheduled"
+  },
+  "budget": {
+    "spentNoBudget": "<num>{{spent}}</num> spent<muted> · no budget set</muted>",
+    "spentOf": "<num>{{spent}}</num><muted> of {{budget}}</muted>",
+    "used": "Budget used",
+    "reached": "budget reached",
+    "percentUsed": "{{percent}} used"
+  },
+  "status": {
+    "pending": "Pending",
+    "queued": "Queued",
+    "ready": "Ready",
+    "cancelled": "Cancelled",
+    "retired": "Retired",
+    "provisioning": "Provisioning",
+    "intake": "Intake",
+    "planning": "Planning",
+    "inProgress": "In progress",
+    "implementing": "Implementing",
+    "reviewing": "Reviewing",
+    "securityReview": "Security review",
+    "integrating": "Integrating",
+    "running": "Running",
+    "working": "Working",
+    "storyReview": "Story review",
+    "agentReview": "Agent review",
+    "planReview": "Plan review",
+    "acceptance": "Acceptance",
+    "paused": "Paused",
+    "done": "Done",
+    "succeeded": "Succeeded",
+    "production": "Production",
+    "failed": "Failed",
+    "stuck": "Stuck",
+    "testing": "Testing",
+    "review": "Review",
+    "proposed": "Proposed",
+    "dropped": "Dropped",
+    "waiting": "Waiting",
+    "next": "Next",
+    "open": "Open"
+  },
+  "ticketGroup": {
+    "needs": "Needs you",
+    "working": "Working",
+    "finished": "Finished",
+    "cancelled": "Cancelled"
+  },
+  "doing": {
+    "intake": "writing the story",
+    "plan": "planning",
+    "createAgent": "defining new agents",
+    "implement": "implementing",
+    "review": "reviewing",
+    "security": "checking security",
+    "integrate": "integrating",
+    "report": "writing the report",
+    "accept": "checking the acceptance tests",
+    "answer": "answering"
+  },
+  "taskStatus": {
+    "pending": "Not started",
+    "ready": "Ready to start",
+    "implementing": "Implementing",
+    "reviewing": "In review",
+    "securityReview": "Security check",
+    "integrating": "Integrating",
+    "done": "Done",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "taskFact": {
+    "agentDoing": "@{{agent}} {{doing}}",
+    "agentDoingRound": "@{{agent}} {{doing}}, round {{round}}",
+    "waitingOn": "Waiting on {{list}}"
+  },
+  "proposal": {
+    "waitsFor": "Waits for {{list}}",
+    "upNext": "Up next",
+    "open": "Open"
+  },
+  "briefFile": {
+    "wrongType": "{{name}}: only text, Markdown and PDF files can be read.",
+    "empty": "{{name}} is empty.",
+    "tooLarge": "{{name}} is larger than 10 MB.",
+    "readFailed": "Could not read {{name}}."
+  },
+  "bytes": {
+    "b": "{{n}} B",
+    "kb": "{{n}} KB",
+    "mb": "{{n}} MB"
+  },
+  "scheduleKind": {
+    "choice": {
+      "reminder": "Remind me",
+      "briefing": "Brief me",
+      "work": "Do the work"
+    },
+    "explain": {
+      "reminder": "A notification with your text. No agent runs. Free.",
+      "briefing": "One agent writes a short update in its chat. About a cent.",
+      "work": "An agent does it in the project's files, the reviewer checks it, and it is merged. Nobody in between."
+    },
+    "noun": {
+      "reminder": "Reminder",
+      "briefing": "Briefing",
+      "work": "Work"
+    },
+    "does": {
+      "reminder": "Reminds you",
+      "briefing": "Briefs you",
+      "work": "Does the work"
+    }
+  },
+  "scheduleState": {
+    "active": "On",
+    "paused": "Paused",
+    "ended": "Ended"
+  },
+  "scheduleRunStep": {
+    "work": "Working",
+    "review": "Reviewing",
+    "security": "Security check",
+    "merge": "Merging"
+  },
+  "scheduleRunOutcome": {
+    "started": "Working",
+    "waiting": "Waiting for you",
+    "finished": "Finished",
+    "sent": "Sent",
+    "failed": "Failed",
+    "skipped": "Skipped",
+    "missed": "Missed",
+    "cancelled": "Cancelled"
+  },
+  "runPurpose": {
+    "intake": "Intake",
+    "plan": "Plan",
+    "create_agent": "Create agent",
+    "implement": "Implement",
+    "review": "Review",
+    "security": "Security",
+    "integrate": "Integrate",
+    "accept": "Accept",
+    "report": "Report",
+    "answer": "Answer"
+  },
+  "scheduleRunStepInline": {
+    "work": "working",
+    "review": "reviewing",
+    "security": "in the security check",
+    "merge": "merging"
+  },
+  "scheduleRunOutcomeInline": {
+    "started": "working",
+    "waiting": "waiting for you",
+    "finished": "finished",
+    "sent": "sent",
+    "failed": "failed",
+    "skipped": "skipped",
+    "missed": "missed",
+    "cancelled": "cancelled"
+  },
+  "colorScheme": {
+    "auto": "Auto",
+    "light": "Light",
+    "dark": "Dark",
+    "button": "Appearance: {{current}}. Switch to {{next}}.",
+    "autoHint": "follows your device"
+  },
+  "password": {
+    "needs": "The password needs {{what}}.",
+    "length": "at least {{min}} characters",
+    "upper": "a capital letter",
+    "lower": "a small letter",
+    "digit": "a number",
+    "symbol": "a symbol",
+    "intro": "Your password needs:",
+    "rule": {
+      "length": "At least {{min}} characters",
+      "upper": "A capital letter (A–Z)",
+      "lower": "A small letter (a–z)",
+      "digit": "A number (0–9)",
+      "symbol": "A symbol, such as ! ? # - _"
+    },
+    "met": "(done)",
+    "notMet": "(still needed)",
+    "noSpacesHint": "Spaces are not allowed; the space key does nothing here.",
+    "spaces": "The password cannot contain spaces.",
+    "tooLong": "That password is too long; {{max}} characters at most."
+  },
+  "footer": {
+    "contact": "Contact {{name}}",
+    "email": "Email: {{email}}",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "website": "Website: {{site}}",
+    "rights": "© {{year}} {{name}}. Open source under the Apache License 2.0."
+  }
+}

@@ -1,0 +1,28 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Port 80 never serves content. Every plain-HTTP request, for any host name
+# (including the bare IP address), gets a permanent redirect to HTTPS.
+# Let's Encrypt HTTP-01 challenges are still answered: Caddy handles them
+# before this block.
+http:// {
+	redir https://{host}{uri} 308
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# The platform: API and web app, served by the orchestrator. Its worker-facing
+# port (8081) is deliberately not proxied.
+{$APP_DOMAIN} {
+	import security_headers
+	encode zstd gzip
+	reverse_proxy orchestrator:8080
+}

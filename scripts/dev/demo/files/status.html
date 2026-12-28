@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Where is my order? · Corner Bakery</title>
+    <style>
+      body { font: 18px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 3rem auto; padding: 0 1rem; color: #3b2a20; background: #fdf6ec; }
+      label { display: block; margin: 1rem 0; }
+      input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; border: 1px solid #a5805f; border-radius: 8px; }
+      button { font: inherit; padding: 0.5rem 1.5rem; color: #fff; background: #9a4a1c; border: 0; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Where is my order?</h1>
+    <form id="lookup">
+      <label>Order number <input name="number" inputmode="numeric" required /></label>
+      <label>Your email <input name="email" type="email" required /></label>
+      <button>Check</button>
+    </form>
+    <p id="answer" role="status"></p>
+    <script type="module">
+      import { findOrder } from "./orders.js";
+      const form = document.querySelector("#lookup");
+      const query = new URLSearchParams(location.search);
+      form.number.value = query.get("order") ?? "";
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const order = findOrder(form.number.value, form.email.value);
+        document.querySelector("#answer").textContent = order
+          ? `${order.status}. Collect from ${order.collectAt}.`
+          : "We found no order with that number and email address.";
+      });
+    </script>
+  </body>
+</html>

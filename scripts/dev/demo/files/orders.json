@@ -1,0 +1,4 @@
+[
+  { "number": 1041, "email": "sam@example.com", "status": "ready", "collectAt": "14:00" },
+  { "number": 1042, "email": "noa@example.com", "status": "baking", "collectAt": "16:30" }
+]

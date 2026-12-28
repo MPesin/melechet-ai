@@ -1,0 +1,306 @@
+{
+  "list": {
+    "title": "Projects",
+    "newProject": "New project",
+    "emptyTitle": "No projects yet",
+    "emptyBody": "Create a project, then tell the agents what you want done.",
+    "noDescription": "No description",
+    "needYou_one": "{{count}} ticket needs you",
+    "needYou_other": "{{count}} tickets need you",
+    "working_one": "{{count}} working",
+    "working_other": "{{count}} working"
+  },
+  "newProject": {
+    "budgetInvalid": "The budget must be a number of dollars, 0 or more.",
+    "nameMissing": "Give the project a name first.",
+    "title": "New project",
+    "leaveWarning": {
+      "title": "Leave this page?",
+      "body": "The new project hasn't been created yet, and what you entered will be lost.",
+      "action": "Leave page",
+      "cancel": "Stay here"
+    },
+    "briefFailed": "The project was created, but the brief could not be sent: {{error}}",
+    "name": "Name",
+    "description": "Description",
+    "descriptionHint": "A line or two about the project, shown on its card. The agents read it before every piece of work.",
+    "briefLabel": "What are you building? (optional)",
+    "briefHint": "An idea or specification. The manager proposes tickets from it for you to review; nothing starts until you approve.",
+    "more": "Repository, test command, budget",
+    "gitUrl": "Git URL (optional)",
+    "gitUrlHint": "A public repository to import. For a folder on your computer or a private repository, leave this empty: the project's page then shows how to bring it in.",
+    "gitUrlPlaceholder": "https://…",
+    "testCommand": "Test command",
+    "testCommandHint": "Run before merging. Empty means none.",
+    "testCommandPlaceholder": "npm test",
+    "budget": "Budget (USD)",
+    "budgetHint": "Work pauses when spend reaches it.",
+    "creating": "Creating…",
+    "createAndPropose": "Create and propose tickets",
+    "create": "Create project"
+  },
+  "page": {
+    "notFound": "Project not found.",
+    "backToProjects": "Back to projects",
+    "tickets": "Tickets",
+    "noTicketsTitle": "No tickets yet",
+    "noTicketsBody": "Describe what you want done above to start the first one.",
+    "paused": "Paused: {{reason}}"
+  },
+  "request": {
+    "label": "What do you want done?",
+    "when": "When",
+    "now": "Now",
+    "onSchedule": "On a schedule",
+    "placeholderNow": "Describe the problem, for example: customers keep emailing me to ask whether their order has shipped.",
+    "placeholder": {
+      "reminder": "The text of the reminder, as it should appear in the notification.",
+      "briefing": "What the update should cover each time.",
+      "work": "Describe everything the agent should do each time. Nobody can answer its questions during a run, and it is merged once the reviewer approves."
+    },
+    "newAgentMissing": "Say what the new agent should be good at.",
+    "textMissing": "Write what you want done first.",
+    "handledByNote": "The planner gives this agent the tasks. The reviewer still checks the work.",
+    "timezoneNote": "Times are in {{timezone}}, from your settings.",
+    "creating": "Creating…",
+    "createSchedule": "Create schedule",
+    "createTicket": "Create ticket",
+    "ticketCreated": "Ticket #{{number}} created — <open>open it</open>",
+    "scheduleCreated": "Schedule “{{name}}” created. {{sentence}} — <open>open it</open>",
+    "hints": {
+      "title": "What helps the team",
+      "problem": "What is bothering you, or not working? What do you see, and what did you expect?",
+      "who": "Who does it affect, and when does it happen?",
+      "done": "How will you know it is solved?",
+      "limits": "What has to stay as it is?",
+      "how": "You don't need to say how to build it.",
+      "whyTopic": "describing the problem",
+      "why": "The agents can read the whole project, so they often find a better way than the first one that comes to mind. What they cannot see is what you want and why, so be specific about that. If something really must be done one particular way, say so, and say why."
+    }
+  },
+  "code": {
+    "title": "Code",
+    "intro": "The project's files are an ordinary Git repository. Take them out, or bring your own in.",
+    "download": "Download as zip",
+    "getTitle": "Get the code with Git",
+    "pushTitle": "Bring in your own code",
+    "pushFirst": "For a folder on your computer or a private repository: run this inside it. The folder must be a Git repository with at least one commit. This works in this form until the project has its first ticket.",
+    "pushLater": "Run this inside your copy to send your commits to the project. A push goes straight in: no agent reviews it.",
+    "tokenTitle": "Access token",
+    "tokenHint": "Git asks for a password: paste your access token. It is yours alone and opens only this project.",
+    "certificate": "The first time, tell Git to trust this computer's own certificate: run <code>scripts/trust-certificate.sh</code> in the folder where Melechet AI is installed. <goto>More</goto>",
+    "tokenOnce": "Copy the token now. It is not shown again.",
+    "tokenMade": "You have a token, made",
+    "tokenUsed": "last used",
+    "makeToken": "Make an access token",
+    "newToken": "Make a new token",
+    "removeToken": "Remove token",
+    "confirmNew": {
+      "title": "Make a new token?",
+      "body": "Your present token stops working.",
+      "action": "Make a new token"
+    },
+    "confirmRemove": {
+      "title": "Remove your token?",
+      "body": "Git on your computers can no longer reach this project until you make another.",
+      "action": "Remove token",
+      "cancel": "Keep it"
+    }
+  },
+  "memory": {
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "title": "Project memory",
+    "hint": "Standing facts and preferences the agents read before working on this project.",
+    "confirmDelete": {
+      "title": "Delete this memory entry?",
+      "body": "The agents will no longer read it before they work on this project.",
+      "action": "Delete entry",
+      "cancel": "Keep it"
+    },
+    "emptyTitle": "No memory entries",
+    "missing": "Write the entry first.",
+    "addedByAgent": "Added by an agent",
+    "addedByYou": "Added by you",
+    "deleteLabel": "Delete memory entry",
+    "placeholder": "Add something the agents should remember…",
+    "newLabel": "New memory entry",
+    "add": "Add"
+  },
+  "members": {
+    "title": "People",
+    "hintOwner": "Who can open this project. Invite a person by their email address; they join when they accept. Everyone here can create tickets, review and chat. Only you can change the settings or who is here.",
+    "hintMember": "Who can open this project. Only the owner can change its settings or who is here.",
+    "owner": "Owner",
+    "member": "Member",
+    "you": "(you)",
+    "placeholder": "Email address they sign in with",
+    "emailLabel": "Email address of the person to add",
+    "emailMissing": "Write the person's email address.",
+    "remove": "Remove",
+    "leave": "Leave project",
+    "confirmRemove": {
+      "title": "Remove {{name}} from this project?",
+      "body": "They will no longer see it.",
+      "action": "Remove from project"
+    },
+    "confirmLeave": {
+      "title": "Leave this project?",
+      "body": "You will no longer see it.",
+      "action": "Leave project",
+      "cancel": "Stay in it"
+    },
+    "invite": "Invite",
+    "invited": "Invited, not yet answered",
+    "withdraw": "Withdraw"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Description",
+    "testCommand": "Test command",
+    "testCommandHint": "Run by the release manager before merging. Empty means none.",
+    "budget": "Budget (USD)",
+    "budgetHint": "Hard limit. Work pauses when spend reaches it.",
+    "budgetInvalid": "The budget must be a number of dollars, 0 or more.",
+    "save": "Save settings",
+    "saved": "Saved",
+    "ownerOnly": "Only the project's owner can change its description, test command and budget."
+  },
+  "sidebar": {
+    "label": "Project",
+    "project": "Project",
+    "spentOf": "<spent>{{spent}}</spent> of <budget>{{budget}}</budget>",
+    "budgetReached": " · budget reached",
+    "spentNoBudget": "<spent>{{spent}}</spent> spent · no budget set",
+    "projectError": "Could not load the project.",
+    "newTicket": "New ticket",
+    "loadingTickets": "Loading tickets…",
+    "ticketsError": "Could not load tickets.",
+    "tryAgain": "Try again",
+    "noTickets": "No tickets yet.",
+    "showFewer": "Show fewer",
+    "showAll": "Show all {{count}}",
+    "briefs": "Briefs",
+    "brief": "Brief",
+    "schedules": "Schedules",
+    "chats": "Chats",
+    "general": "General",
+    "unread": "{{count}} unread",
+    "artifacts": "Artifacts",
+    "overview": "Overview",
+    "code": "Code",
+    "memory": "Project memory",
+    "settings": "Settings",
+    "untitledTicket": "Untitled ticket",
+    "ticketTitle": "#{{number}} {{title}} ({{state}})",
+    "taskTitle": "{{key}} {{title}} ({{state}})",
+    "tasksLabel": "Tasks of this ticket",
+    "briefReview": "Review",
+    "briefFailed": "Failed",
+    "briefDrafting": "Drafting",
+    "briefProgress": "{{done}}/{{total}}",
+    "schedulePaused": "Paused",
+    "scheduleNext": "next {{when}}",
+    "scheduleTitle": "{{name}} ({{sentence}}; {{said}})",
+    "openArtifact": "{{name}}: open beside the page",
+    "members": "People"
+  },
+  "briefs": {
+    "fields": {
+      "label": "What are you building?",
+      "tooManyFiles": "Attach at most {{count}} files.",
+      "placeholder": "Paste your idea or specification, or write it here. Any length.",
+      "attach": "Attach files",
+      "remove": "Remove {{name}}",
+      "accepted": "Text, Markdown or PDF, up to 10 MB each"
+    },
+    "section": {
+      "title": "Briefs",
+      "add": "Add a brief",
+      "hint": "An idea or specification bigger than one ticket. The manager proposes the tickets; you review them, and they open one after another.",
+      "empty": "No briefs yet. Add one to have the work split into tickets for you."
+    },
+    "new": {
+      "missing": "Write the idea, or attach a file, first.",
+      "label": "The idea or specification",
+      "sending": "Sending…",
+      "propose": "Propose tickets"
+    },
+    "card": {
+      "confirmDiscardOpened": {
+        "title": "Discard this brief?",
+        "body": "Tickets already opened from it stay; the others are deleted.",
+        "action": "Discard brief",
+        "cancel": "Keep it"
+      },
+      "confirmDiscard": {
+        "title": "Discard this brief?",
+        "body": "Its proposed tickets are deleted with it.",
+        "action": "Discard brief",
+        "cancel": "Keep it"
+      },
+      "yourDecision": "Your decision",
+      "untitled": "Brief",
+      "added": "Added <when />",
+      "revising": "The manager is revising the tickets with your comment.",
+      "reading": "The manager is reading your brief and proposing tickets. This usually takes a minute or two.",
+      "discard": "Discard brief"
+    },
+    "status": {
+      "drafting": "Proposing tickets",
+      "review": "Needs you",
+      "progress": "{{done}} of {{total}} done"
+    },
+    "source": "What you wrote",
+    "failed": {
+      "error": "The manager could not propose tickets.",
+      "retrying": "Retrying…",
+      "tryAgain": "Try again"
+    },
+    "review": {
+      "commentMissing": "Write your comment first.",
+      "intro": "Edit, drop or reorder the tickets, then approve. Nothing starts until you do; then each ticket opens when the ones it comes after are done.",
+      "questions": "Questions from the manager",
+      "questionsHint": "Answer them in a comment, or in the request of the ticket they affect.",
+      "uncovered": "Not covered by any ticket",
+      "commentLabel": "Your comment for the manager",
+      "commentHint": "The manager revises the tickets and brings them back here.",
+      "commentPlaceholder": "For example: merge 5 and 6; accounts are not needed.",
+      "sending": "Sending…",
+      "sendBack": "Send back",
+      "approve_one": "Approve {{count}} ticket",
+      "approve_other": "Approve {{count}} tickets",
+      "approveNone": "Keep at least one ticket to approve.",
+      "comment": "Comment"
+    },
+    "proposals": {
+      "addTicket": "+ Add a ticket",
+      "moveUp": "Move {{key}} up",
+      "moveDown": "Move {{key}} down",
+      "after": "After {{keys}}",
+      "from": "From: {{source}}",
+      "request": "Request",
+      "startNow": "Start now",
+      "restore": "Restore",
+      "drop": "Drop"
+    },
+    "editor": {
+      "missing": "The ticket needs a title and what it should do.",
+      "title": "Title",
+      "request": "Request",
+      "requestHint": "All the ticket's intake sees of the brief, besides the list of tickets.",
+      "comesAfter": "Comes after",
+      "addTicket": "Add ticket"
+    },
+    "backlog": {
+      "openAtATime": "Open at a time",
+      "hint": "A ticket opens when the ones it comes after are done. Start now opens one early."
+    }
+  },
+  "invitations": {
+    "title": "Invitations",
+    "from": "{{name}} invited you to this project",
+    "accept": "Accept",
+    "decline": "Decline"
+  }
+}

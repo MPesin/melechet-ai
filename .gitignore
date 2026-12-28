@@ -1,0 +1,19 @@
+# Secrets and machine-specific files
+.env
+caddy-local-ca.crt
+# Backups and keys brought from another server to restore here
+migrate/
+# Editor settings
+.vscode/
+
+# Dependencies and build output
+node_modules/
+worker/dist/
+orchestrator/web/dist/*
+!orchestrator/web/dist/.gitkeep
+
+# Generated from orchestrator/web/theme/ by scripts/theme/generate.mjs
+orchestrator/web/src/styles/tokens.css
+orchestrator/web/public/favicon.svg
+orchestrator/web/public/icons/
+orchestrator/web/public/manifest.webmanifest

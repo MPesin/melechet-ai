@@ -1,0 +1,33 @@
+# Localhost-only setup. Caddy is published on 127.0.0.1 only (see compose.yml)
+# and reached on this machine, or from yours through an SSH tunnel. Certificates come
+# from Caddy's own local CA. For the public setup, see Caddyfile.public.
+{
+	local_certs
+	skip_install_trust
+	# The redirect below replaces Caddy's built-in one, which would drop the port.
+	auto_https disable_redirects
+}
+
+# The HTTP port never serves content. Every plain-HTTP request, for any host
+# name, gets a permanent redirect to HTTPS.
+http:// {
+	redir https://{host}:{$HTTPS_PORT}{uri} 308
+}
+
+# No HSTS here: browsers apply it per host name, ignoring the port, so it would
+# force HTTPS on every other localhost dev server on your machine.
+(security_headers) {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# The platform: API and web app, served by the orchestrator. Its worker-facing
+# port (8081) is deliberately not proxied.
+{$APP_DOMAIN} {
+	import security_headers
+	encode zstd gzip
+	reverse_proxy orchestrator:8080
+}

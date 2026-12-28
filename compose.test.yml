@@ -1,0 +1,42 @@
+# Overrides for a second, throwaway stack on the same host as the real one.
+# Used only by scripts/test-stack.sh. Its images, worker network and worker
+# containers have their own names, so the two stacks never touch each other.
+
+services:
+  orchestrator:
+    image: agent-orchestrator:test
+    environment:
+      WORKER_IMAGE: agent-worker:test
+      WORKER_NETWORK: ap-test_agents
+      # No request leaves for Anthropic or OpenAI: a stub answers in their place.
+      ANTHROPIC_BASE_URL: http://model-stub:8080
+      OPENAI_BASE_URL: http://model-stub:8080
+      # Email goes to the catcher below, without TLS (it is on the same host).
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_TLS: none
+      SMTP_FROM: Melechet AI test <signin@example.test>
+
+  # Accepts keys that start with "sk-ant-api03-test-" or "sk-proj-test-" and
+  # logs each request with the last four characters of its key.
+  model-stub:
+    image: python:3-alpine
+    restart: unless-stopped
+    command: ["python3", "/stub.py", "8080"]
+    volumes:
+      - ./scripts/dev/model_stub.py:/stub.py:ro
+    networks: [backend]
+
+  worker:
+    image: agent-worker:test
+
+  # Catches every email the test stack sends; nothing leaves the host.
+  # scripts/test-stack.sh mail ADDRESS prints the newest one to an address.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    restart: unless-stopped
+    networks: [backend]
+
+networks:
+  agents:
+    name: ap-test_agents

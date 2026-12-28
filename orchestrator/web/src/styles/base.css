@@ -1,0 +1,795 @@
+/* Tokens, reset, typography and the shared controls (buttons, forms, badges). */
+
+/* Colours, fonts and sizes come from theme/theme.json; tokens.css is generated from it. */
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Room for the scrollbar always, so a short page and a long one line up. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: var(--fs-base);
+  font-weight: 650;
+}
+
+h4 {
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+/* The one label style: small headings in cards (h4), sidebar groups, table
+   headings and anything marked .eyebrow. Always the text face, never the
+   display serif, even when the label is an h2. */
+h4,
+.eyebrow,
+.queue-heading,
+.table th,
+.usage-table thead th,
+.sched-table thead th {
+  font-family: var(--font);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dl,
+dd {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: var(--fs-sm);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.right {
+  text-align: right;
+}
+
+.break {
+  word-break: break-all;
+}
+
+.text-danger {
+  color: var(--danger-fg);
+}
+
+/* Markdown from agents and people (lib/markdown.tsx). */
+.prose {
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.prose p {
+  margin: 0 0 0.6em;
+}
+/* Headings inside written text are part of the text, not labels: sentence
+   case in the text colour, a step above the body. */
+.prose h4,
+.prose h5 {
+  margin: 1.1em 0 0.35em;
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.prose h5 {
+  font-size: var(--fs-md);
+}
+.prose ul,
+.prose ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.4em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose ul ul {
+  list-style: circle;
+}
+.prose li {
+  margin: 0.15em 0;
+}
+.prose li > p,
+.prose li > ul,
+.prose li > ol {
+  margin: 0.15em 0;
+}
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  background: var(--surface-2);
+  border-radius: 4px;
+}
+.prose .md-code {
+  margin: 0 0 0.6em;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: auto;
+  white-space: pre;
+}
+.prose .md-code code {
+  padding: 0;
+  background: none;
+}
+.prose blockquote {
+  margin: 0 0 0.6em;
+  padding-left: 0.8em;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0.8em 0;
+}
+.prose a {
+  color: var(--accent);
+}
+.prose .md-table {
+  overflow-x: auto;
+  margin: 0 0 0.6em;
+}
+.prose table {
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow: auto;
+  max-height: 420px;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.pre-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Buttons ---------- */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 550;
+  white-space: nowrap;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+/* Disabled looks switched off, not like a paler variant of the button:
+   neutral whatever the button's colour. Forms keep their send button
+   enabled and say what is missing (useMissing); this is for buttons that
+   are busy or have nothing to do yet. */
+.btn:disabled {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger);
+  filter: brightness(0.93);
+}
+
+.btn-danger-outline {
+  border-color: var(--danger);
+  color: var(--danger-fg);
+}
+
+.btn-danger-text {
+  color: var(--danger-fg);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-small {
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: var(--fs-sm);
+}
+
+.btn-large {
+  min-height: 46px;
+  padding: 10px 26px;
+  font-size: var(--fs-base);
+}
+
+.icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+}
+
+/* ---------- Forms ---------- */
+
+input:not([type="checkbox"]),
+select,
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  /* 16px keeps iOS from zooming into focused fields */
+  font-size: 16px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 44px;
+  line-height: 1.45;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+/* A field that stops the form (useMissing): a heavier border, so it is not
+   told apart by colour alone; its message carries a mark too. */
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+input[type="checkbox"][aria-invalid="true"] {
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--danger);
+  outline-offset: 3px;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.field-hint {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-row {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .form-row {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: 10px;
+}
+
+/* ---------- Badges, chips, tags ---------- */
+
+.badge {
+  font-family: var(--font); /* also inside a display-serif heading */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 8px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.badge-active {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+
+.badge-active .badge-dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* Gates: the only solid badge, because the user has to act. */
+.badge-attention {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success-fg);
+}
+
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.badge-warning {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tag-warning {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+}
+
+/* ---------- Notes and states ---------- */
+
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: var(--fs-md);
+}
+
+.note-text {
+  min-width: 0;
+  white-space: pre-wrap;
+}
+
+.note-danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  border-color: color-mix(in srgb, var(--danger-fg) 25%, transparent);
+}
+
+.note-warning {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  border-color: color-mix(in srgb, var(--warning-fg) 25%, transparent);
+}
+
+.inline-warning {
+  color: var(--warning-fg);
+  font-size: var(--fs-sm);
+}
+
+.inline-danger {
+  color: var(--danger-fg);
+  font-size: var(--fs-sm);
+}
+
+.state {
+  padding: 22px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.state-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.state-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.state-hint {
+  margin-top: 2px;
+  font-size: var(--fs-md);
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .badge-active .badge-dot {
+    animation-duration: 0s;
+    animation-iteration-count: 1;
+  }
+}
+
+/* ---------- Cards, disclosure, key-value ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 18px;
+  }
+}
+
+.disclosure > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 0;
+  border-radius: 4px;
+}
+
+.disclosure > summary:hover {
+  color: var(--text);
+}
+
+.disclosure > summary > h2 {
+  display: inline;
+  color: var(--text);
+}
+
+.disclosure[open] > summary {
+  margin-bottom: 8px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 12px 0;
+  font-size: var(--fs-md);
+}
+
+.kv-pair {
+  display: contents;
+}
+
+.kv dt {
+  color: var(--muted);
+}
+
+.meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.meter-warning > span {
+  background: var(--seg-warning);
+}
+
+.meter-danger > span {
+  background: var(--seg-danger);
+}
+
+.budget {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.budget-text {
+  font-size: var(--fs-sm);
+}
+
+.budget-flag.danger {
+  color: var(--danger-fg);
+  font-weight: 600;
+}
+
+.budget-flag.warning {
+  color: var(--warning-fg);
+  font-weight: 600;
+}
+
+/* ---------- Icons and folds ---------- */
+
+/* Icons (components/icons.tsx) sit on the text's line. */
+.icon {
+  flex: none;
+  vertical-align: -0.15em;
+}
+
+/* Every fold opens the same way: a chevron on the left that turns down when
+   open. It is drawn as a mask filled with the text colour, so it follows the
+   theme; the mask's own colour is never seen. */
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.45em;
+  vertical-align: -0.02em;
+  color: var(--muted);
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9 5 7 7-7 7' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform 0.12s;
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  summary::before {
+    transition: none;
+  }
+}

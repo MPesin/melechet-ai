@@ -1,0 +1,4661 @@
+/* Layout and screens. Mobile first; wider layouts are added with min-width queries. */
+
+/* ---------- Shell ---------- */
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  /* The double rule of a printed sefer under the header. */
+  border-bottom: 4px double var(--ornament);
+  padding-top: env(safe-area-inset-top);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* --topbar-h is the whole bar, its 4px rule included: what sticks below the
+     bar (sidebar, tabs, side panel) starts exactly where it ends. */
+  height: calc(var(--topbar-h) - 4px);
+  /* The top bar stays as it is when a side panel opens. */
+  margin: 0;
+  padding: 0 12px;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 650;
+  margin-right: 6px;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-text {
+  display: none;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.brand-tagline {
+  display: none;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The tagline shows where the top bar has room for it. */
+@media (min-width: 1100px) {
+  .brand-tagline {
+    display: block;
+  }
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* The first stop of the Tab key: out of sight until it has the focus. */
+.skip-link {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 60;
+  box-shadow: var(--shadow-pop);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Touch: the top bar's and the sidebar's icon buttons take a finger, 44px,
+   without looking larger. The gap keeps neighbours' targets apart. */
+@media (pointer: coarse) {
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .topbar .icon-btn::after,
+  .sidebar-head .icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+  }
+
+  .avatar {
+    position: relative;
+  }
+
+  .avatar::after {
+    content: "";
+    position: absolute;
+    inset: -6px -6px -6px -3px;
+  }
+}
+
+.count-pill {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+.shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Everything right of the sidebar: the page, then the footer. It keeps its
+   width when a side panel opens, so the column inside it keeps its left edge. */
+.content {
+  --page-gutter: 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The one column every page and the footer sit in: --content-w of content at
+   most, so a page starts at the same left edge whatever it shows. Beside the
+   sidebar the two are centred together (see --frame-gap); without it the
+   column is centred alone. A side panel narrows neither of the boxes that
+   place it: the panel takes its room from the right (see .app-with-artifact). Data pages use the whole column; long
+   text keeps a readable line (see .prose and .section-hint) and single forms
+   use .page-narrow, both from the column's left edge.
+   Page layouts respond to the width of .main, not the viewport, because the
+   sidebar and a side panel take their share (see the @container rules below). */
+.main,
+.content > .site-footer {
+  max-width: calc(var(--content-w) + 2 * var(--page-gutter));
+  margin-left: max(0px, (100% - var(--content-w) - 2 * var(--page-gutter)) / 2);
+  margin-right: 0;
+}
+
+.main {
+  container: main / inline-size;
+  flex: 1;
+  padding: 16px var(--page-gutter) 48px;
+  padding-left: max(var(--page-gutter), env(safe-area-inset-left));
+  padding-right: max(var(--page-gutter), env(safe-area-inset-right));
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+}
+
+/* Focus put on the page or its heading from code (after moving to a page, by
+   "Skip to content") is for screen readers and the Tab order; it draws no ring. */
+.main:focus,
+.main h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* The name fits beside the logo on all but the smallest phones. */
+@media (min-width: 380px) {
+  .brand-text {
+    display: flex;
+  }
+}
+
+@media (min-width: 640px) {
+  .topbar-inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .content {
+    --page-gutter: 24px;
+  }
+
+  .main {
+    padding-top: 24px;
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 12px max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.site-footer-links {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer-link {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.site-footer-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---------- Sidebar ---------- */
+
+/* On every signed-in page: the main menu, then what belongs to the page (a
+   project's navigation, the tutorials). Narrow screens: an off-canvas drawer
+   opened from the top bar. */
+.drawer-btn {
+  flex: none;
+  margin-left: -6px;
+}
+
+.count-pill-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: var(--backdrop);
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  width: min(320px, 88vw);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 8px 0;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-left: max(8px, env(safe-area-inset-left));
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.sidebar-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.2s ease, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar-open {
+    transition: none;
+  }
+}
+
+/* The drawer's own heading and its close button. */
+.sidebar-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding-left: 8px;
+  margin-bottom: 4px;
+}
+
+.sidebar-top .icon-btn {
+  color: var(--muted);
+}
+
+/* The main menu stays put; what belongs to the page scrolls under it. */
+.sidebar-menu {
+  flex: none;
+}
+
+.sidebar-menu ul,
+.sidebar-section ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-menu ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-menu .sidebar-link {
+  gap: 11px;
+  color: var(--muted);
+  font-weight: 550;
+}
+
+.sidebar-menu .sidebar-link:hover,
+.sidebar-menu .sidebar-link[aria-current] {
+  color: var(--text);
+}
+
+.sidebar-menu .icon {
+  flex: none;
+}
+
+/* A page deeper in this part of the app (a ticket under Projects): the entry
+   is named in bold and its icon takes the accent; the bar and tint stay with
+   the page that is open, further down. */
+.sidebar-menu .sidebar-link[aria-current="true"] {
+  font-weight: 650;
+}
+
+.sidebar-menu .sidebar-link[aria-current] .icon {
+  color: var(--accent);
+}
+
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 10px -8px 0;
+  padding: 12px 8px 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* A screen too short for both: the menu scrolls away with the rest. */
+@media (max-height: 520px) {
+  .sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sidebar-scroll {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+}
+
+.sidebar-project {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-base);
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-project:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.sidebar-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sidebar-budget,
+.sidebar-note {
+  padding: 0 8px;
+  font-size: var(--fs-sm);
+}
+
+.sidebar-budget {
+  margin-top: -8px;
+  color: var(--muted);
+}
+
+.sidebar-budget > .num:first-child {
+  color: var(--text);
+}
+
+.sidebar-new {
+  width: 100%;
+}
+
+.sidebar-new:hover {
+  text-decoration: none;
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sidebar-group .queue-heading {
+  padding: 0 8px;
+  margin-bottom: 2px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.sidebar-link:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+/* The open ticket: tinted, bold and marked with a bar, so not by colour alone. */
+.sidebar-link[aria-current="page"] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 650;
+}
+
+.sidebar-ticket-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-more {
+  align-self: flex-start;
+  margin: 2px 8px 0;
+  font-size: var(--fs-sm);
+}
+
+.link-btn {
+  margin-block: -2px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--accent);
+  font-weight: 550;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+/* Queue headings ("Needs you 2"), shared by the sidebar and the project page. */
+.queue-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.queue-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+  font-size: var(--fs-xs);
+  letter-spacing: 0;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.queue-count-needs {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Compact status indicator: each state has its own shape as well as colour. */
+.status-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--neutral-fg);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.status-mark::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* cancelled and other inactive states: hollow ring */
+.status-mark-neutral::before {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+
+/* agents working: pulsing dot */
+.status-mark-active {
+  color: var(--seg-active);
+}
+
+.status-mark-active::before {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-mark-active::before {
+    animation: none;
+  }
+}
+
+/* waiting at a gate: dot with a halo */
+.status-mark-attention {
+  color: var(--accent);
+}
+
+.status-mark-attention::before {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* paused: two bars */
+.status-mark-warning {
+  color: var(--warning-fg);
+}
+
+.status-mark-warning::before {
+  width: 9px;
+  height: 10px;
+  border-radius: 1px;
+  background: transparent;
+  border-inline: 3px solid currentColor;
+}
+
+/* done (check) and failed (!) are drawn as icons */
+.status-mark-success {
+  color: var(--success-fg);
+}
+
+/* failed: a solid disc, the strongest mark in a list */
+.status-mark-danger {
+  border-radius: 50%;
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.status-mark-success::before,
+.status-mark-danger::before {
+  content: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sections the sidebar links to stop clear of the sticky top bar. */
+.anchor {
+  scroll-margin-top: calc(var(--topbar-h) + env(safe-area-inset-top) + 16px);
+}
+
+/* Wide screens: the sidebar is a sticky column beside the page, the same width
+   on every page; the button in the top bar reduces it to a rail of the menu's
+   icons. Keep the breakpoint in step with WIDE in Layout.tsx. */
+@media (min-width: 960px) {
+  .sidebar-backdrop,
+  .sidebar-top {
+    display: none;
+  }
+
+  /* The frame: the sidebar and the column beside it, centred in the window as
+     one block, so on a wide screen the menu stays next to what it opens. The
+     top bar's contents line up with the frame's two edges. A side panel does
+     not move it. The line between the two can be dragged (see Sidebar.tsx): to
+     the left the sidebar moves along by --sidebar-shift, and at the window's
+     edge, or to the right, it changes width (--sidebar-now). The page grows
+     to the left by --page-grow, so its right edge stays where it is. */
+  .app {
+    --frame-base: var(--sidebar-w);
+    --frame-side: var(--sidebar-now, var(--sidebar-w));
+    --frame-content: calc(var(--content-w) + var(--page-grow, 0px));
+    --frame-gap: max(0px, (100% - var(--frame-base) - var(--content-w) - 48px) / 2 - var(--sidebar-shift, 0px));
+    --frame-end: max(0px, 100% - var(--frame-gap) - var(--frame-side) - var(--frame-content) - 48px);
+  }
+
+  .app-collapsed {
+    --frame-base: var(--sidebar-rail-w);
+    --frame-side: var(--sidebar-rail-w);
+  }
+
+  /* The button, the menu's icons and the rail share one centre line. */
+  .topbar-inner {
+    padding-left: max(var(--frame-gap) + 6px, env(safe-area-inset-left));
+    padding-right: max(var(--frame-end) + 24px, env(safe-area-inset-right));
+  }
+
+  .drawer-btn {
+    margin-left: 0;
+    margin-right: 6px;
+    color: var(--muted);
+  }
+
+  /* The column shows the tickets that need you; the rail does not. */
+  .app:not(.app-collapsed) .drawer-btn .count-pill {
+    display: none;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: var(--frame-side) minmax(0, 1fr);
+    padding-left: var(--frame-gap);
+  }
+
+  /* The frame is centred already: the column starts right at the sidebar. */
+  .main,
+  .content > .site-footer {
+    max-width: calc(var(--frame-content) + 2 * var(--page-gutter));
+    margin-left: 0;
+  }
+
+  /* The footer is beside the sidebar, in .content, so the end of a page never
+     pushes the sidebar up under the top bar. */
+  .sidebar {
+    position: sticky;
+    top: calc(var(--topbar-h) + env(safe-area-inset-top));
+    bottom: auto;
+    z-index: auto;
+    align-self: start;
+    width: auto;
+    height: calc(100dvh - var(--topbar-h) - env(safe-area-inset-top));
+    padding-top: 12px;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  /* Collapsed: a rail of the menu's icons, which keep their names for screen
+     readers and as tooltips. */
+  .app-collapsed .sidebar-scroll {
+    display: none;
+  }
+
+  .app-collapsed .sidebar-menu .sidebar-link[aria-current="true"] {
+    background: var(--surface-2);
+  }
+
+  .app-collapsed .sidebar-menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Popovers ---------- */
+
+.popover-wrap {
+  position: relative;
+}
+
+.popover {
+  position: fixed;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top) + 6px);
+  left: 8px;
+  right: 8px;
+  z-index: 40;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: auto;
+    right: 0;
+    width: 380px;
+  }
+
+  .user-panel {
+    width: 260px;
+  }
+}
+
+.popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  min-height: 50px;
+}
+
+.popover-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+
+.notif-list {
+  max-height: min(60dvh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notif {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+}
+
+.notif:last-child {
+  border-bottom: 0;
+}
+
+.notif:hover {
+  background: var(--surface-2);
+}
+
+.notif-unread {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.notif-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+.notif-body {
+  color: var(--muted);
+  font-size: var(--fs-md);
+  white-space: pre-wrap;
+}
+
+.notif-meta {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.user-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.user-id {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Sign-in and splash ---------- */
+
+.splash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.splash-with-footer {
+  grid-template-rows: 1fr auto;
+  gap: 24px;
+  padding-bottom: 0;
+}
+
+.splash-with-footer .site-footer {
+  justify-self: stretch;
+  border-top: 0;
+}
+
+.splash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 360px;
+  text-align: center;
+}
+
+/* The first page: sign in, create an account, email links, the code step. */
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px 20px;
+}
+
+@media (min-width: 640px) {
+  .auth-card {
+    padding: 32px 32px 28px;
+  }
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.auth-tagline {
+  font-size: var(--fs-sm);
+}
+
+.auth-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-body h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+}
+
+.auth-wide {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+a.auth-wide {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+
+.auth-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-md);
+}
+
+/* A field label with a link at the other end of the line ("Forgot password?"). */
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Google's button colours (theme.json, from its branding guidelines) in the app's size and shape. */
+a.google-btn {
+  gap: 10px;
+  background: var(--google-btn-bg);
+  border: 1px solid var(--google-btn-border);
+  color: var(--google-btn-fg);
+  font-weight: 500;
+}
+
+a.google-btn:hover {
+  background: var(--google-btn-bg);
+  filter: brightness(0.97);
+}
+
+/* "New here? Create an account" under the card's content. */
+.auth-switch {
+  text-align: center;
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auth-code {
+  font-size: var(--fs-xl);
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+/* Two-factor set-up and recovery codes, on the Settings page. */
+.qr-code {
+  width: 180px;
+  height: 180px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--preview-bg);
+  image-rendering: pixelated;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--mono);
+}
+
+.security-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Page scaffolding ---------- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* A page that is one form: wide lines make it hard to fill in. */
+.page-narrow {
+  max-width: 760px;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-head-stack {
+  align-items: flex-start;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+/* Links that stand alone on a line of small text are padded to a 24px target;
+   the margin takes the padding back out, so nothing moves. */
+.crumbs a,
+.now-links a,
+.task-siblings a,
+.sched-name > a {
+  margin-block: -2px;
+  padding-block: 2px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* A page's own sections (Tickets, Project memory, Agent registry…) read as
+   sections: a step above the titles of cards inside them. */
+.section > h2,
+.section > .section-head > h2 {
+  font-size: var(--fs-xl);
+}
+
+.section-hint {
+  font-size: var(--fs-md);
+  max-width: 80ch;
+  margin-top: -6px;
+}
+
+.card-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.card-link {
+  display: block;
+  color: inherit;
+  height: 100%;
+  transition: border-color 0.12s;
+}
+
+.card-link:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.project-desc {
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--fs-md);
+}
+
+.project-budget {
+  width: 100%;
+  max-width: 320px;
+}
+
+.request-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* What to write: one line until the box is used, then kept in sight while
+   writing (a placeholder is not). */
+.request-hints {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.request-hints > summary {
+  width: fit-content;
+  padding-block: 2px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.request-hints ul {
+  margin: 2px 0;
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+
+.model-tiers {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.model-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.command {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+}
+
+.command pre {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.agent-check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.request-confirm {
+  color: var(--success-fg);
+  font-size: var(--fs-md);
+}
+
+.ticket-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticket-group + .ticket-group {
+  margin-top: 6px;
+}
+
+.ticket-group .queue-heading {
+  padding: 0 2px;
+}
+
+.request-label {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.rows:empty {
+  display: none;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  padding: 11px 14px;
+  align-items: flex-start;
+}
+
+.row-link {
+  color: inherit;
+}
+
+.row-link:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.ticket-num {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ticket-row .ticket-num {
+  min-width: 2.6em;
+}
+
+.ticket-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ticket-title {
+  font-weight: 550;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ticket-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+  text-align: right;
+}
+
+.memory-row {
+  justify-content: space-between;
+}
+
+.memory-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.memory-main > .link-btn {
+  align-self: flex-start;
+}
+
+/* What ends a row when it is more than one thing: an action and a badge. */
+.row-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+}
+
+/* ---------- Ticket: header, stepper, tabs ---------- */
+
+.ticket-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.ticket-head-main {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.ticket-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 6px;
+}
+
+.ticket-head-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.stepper {
+  display: flex;
+  padding: 4px 0 24px;
+}
+
+.step {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+}
+
+.step:first-child::before {
+  display: none;
+}
+
+.step-past::before,
+.step-current::before {
+  background: var(--accent);
+}
+
+.step-mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--bg);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.step-optional.step-todo .step-mark {
+  border-style: dashed;
+}
+
+.step-past .step-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.step-current .step-mark {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.step-current .step-mark::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.step-current {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.step-note {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Where a failed ticket stopped: marked with "!" as well as colour. */
+.step-failed::before {
+  background: var(--danger);
+}
+
+.step-failed .step-mark {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+
+.step-failed {
+  color: var(--danger-fg);
+  font-weight: 650;
+}
+
+/* Small screens: only the step the ticket is at is named, under its dot: the
+   current one, the one it failed at, or Done when it is finished. */
+.step-label {
+  display: none;
+}
+
+.step-current .step-label,
+.step-failed .step-label,
+.step-past:last-child .step-label {
+  display: block;
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.step-current:first-child .step-label,
+.step-failed:first-child .step-label {
+  left: 0;
+  transform: none;
+}
+
+.step-current:last-child .step-label,
+.step-failed:last-child .step-label,
+.step-past:last-child .step-label {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+@container main (min-width: 712px) {
+  .stepper {
+    padding-bottom: 4px;
+  }
+
+  .step-label,
+  .step-current .step-label,
+  .step-failed .step-label,
+  .step-past:last-child .step-label,
+  .step-current:first-child .step-label,
+  .step-failed:first-child .step-label,
+  .step-current:last-child .step-label,
+  .step-failed:last-child .step-label {
+    display: block;
+    position: static;
+    transform: none;
+    white-space: normal;
+    padding: 0 4px;
+  }
+}
+
+.tabs {
+  position: sticky;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top));
+  z-index: 20;
+  display: flex;
+  gap: 2px;
+  margin: 0 -12px;
+  padding: 0 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tab-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tab-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.tab-count-live {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+
+.ticket-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel-title {
+  margin-top: 4px;
+}
+
+/* ---------- Gate panel ---------- */
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.gate-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gate-flag {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.gate-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gate-reject {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.acceptance-list {
+  list-style: decimal;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.checklist li + li {
+  border-top: 1px solid var(--border);
+}
+
+.checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  cursor: pointer;
+}
+
+.checklist input {
+  margin: 2px 0 0;
+}
+
+.checklist-title {
+  margin: 0 0 6px;
+}
+
+/* What the agent's check found, under the test it belongs to. */
+.check-note {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.check-note.danger {
+  color: var(--danger-fg);
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+}
+
+.check-tick {
+  color: var(--seg-success);
+  font-weight: 700;
+}
+
+.check-passed {
+  margin-top: 12px;
+}
+
+.check-passed > .checklist {
+  margin-top: 8px;
+}
+
+.gate-agents,
+.plan-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pending-agent,
+.plan-tasks > li {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.pending-agent-head,
+.plan-task-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.plan-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 2px;
+}
+
+.pending-agent .pre,
+.plan-tasks .pre {
+  background: var(--surface);
+}
+
+.task-key {
+  flex: none;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* ---------- Tasks ---------- */
+
+.segbar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.seg {
+  flex-basis: 0;
+  min-width: 4px;
+  background: var(--seg-neutral);
+}
+
+.seg-active {
+  background: var(--seg-active);
+}
+
+.seg-success {
+  background: var(--seg-success);
+}
+
+.seg-danger {
+  background: var(--seg-danger);
+}
+
+.seg-warning {
+  background: var(--seg-warning);
+}
+
+.seg-ready {
+  background: color-mix(in srgb, var(--seg-active) 40%, var(--seg-neutral));
+}
+
+/* ---------- Thread ---------- */
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  height: calc(100dvh - 400px);
+  min-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 1100px viewport without a sidebar, less the page gutters */
+@container main (min-width: 1052px) {
+  .thread-list {
+    height: auto;
+    min-height: 200px;
+    max-height: calc(100dvh - 300px);
+  }
+}
+
+.msg {
+  max-width: 94%;
+  align-self: flex-start;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border-top-left-radius: 4px;
+  background: var(--surface-2);
+}
+
+.msg-user {
+  align-self: flex-end;
+  border-radius: 12px;
+  border-top-right-radius: 4px;
+  background: var(--accent-soft);
+}
+
+.msg-system {
+  align-self: center;
+  max-width: 100%;
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.msg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: var(--fs-sm);
+  margin-bottom: 2px;
+}
+
+.msg-author {
+  font-weight: 650;
+}
+
+.msg-recipient {
+  color: var(--muted);
+  font-weight: 550;
+}
+
+.msg-time {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+}
+
+.msg-body {
+  overflow-wrap: anywhere;
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.composer-input {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.composer-hint {
+  display: none;
+}
+
+@media (hover: hover) and (min-width: 760px) {
+  .composer-hint {
+    display: block;
+  }
+}
+
+.mention-list {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+}
+
+.mention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.mention-active,
+.mention:hover {
+  background: var(--accent-soft);
+}
+
+/* ---------- Runs and transcript ---------- */
+
+.runs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.run-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.run-list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.run-row,
+.active-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.run-row:hover {
+  background: var(--surface-2);
+}
+
+.run-row-selected {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.run-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.run-agent {
+  font-weight: 600;
+}
+
+.run-row-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.run-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.run-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.run-detail-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.run-detail-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.run-back {
+  flex-basis: 100%;
+  justify-content: flex-start;
+  padding-left: 0;
+}
+
+.run-close {
+  display: none;
+}
+
+.run-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+/* Below desktop the transcript replaces the list. */
+.runs-has-selection .run-list {
+  display: none;
+}
+
+/* 1100px viewport without a sidebar, less the page gutters */
+@container main (min-width: 1052px) {
+  .runs-has-selection .run-list {
+    display: flex;
+    max-height: 264px;
+    overflow-y: auto;
+  }
+
+  .run-back {
+    display: none;
+  }
+
+  .run-close {
+    display: inline-flex;
+  }
+
+  .run-row {
+    grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1.6fr);
+  }
+
+  .run-row .run-row-meta {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 62dvh;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.ev {
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-md);
+}
+
+.ev-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+}
+
+.ev-message {
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.ev-text {
+  white-space: pre-wrap;
+}
+
+.ev-tool,
+.ev-result {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ev-tool > summary,
+.ev-result > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+  list-style: none;
+  min-width: 0;
+}
+
+
+.ev-kind {
+  flex: none;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.ev-name {
+  flex: none;
+  font-weight: 600;
+}
+
+.ev-preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+}
+
+.ev-result {
+  margin-left: 14px;
+}
+
+.ev-error {
+  border-color: color-mix(in srgb, var(--danger-fg) 45%, transparent);
+  background: var(--danger-bg);
+}
+
+.ev-error .ev-kind {
+  color: var(--danger-fg);
+}
+
+.ev .pre {
+  margin: 0 8px 8px;
+  max-height: 320px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ev-marker,
+.ev-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+}
+
+.ev-summary {
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--success-fg) 35%, transparent);
+  background: var(--success-bg);
+}
+
+.ev-summary-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ev-summary .kv {
+  margin: 6px 0 0;
+}
+
+.ev-summary .pre {
+  margin: 0;
+}
+
+/* ---------- Records ---------- */
+
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.record {
+  padding: 10px 14px;
+}
+
+.record > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  color: var(--text);
+}
+
+.record-title {
+  min-width: 0;
+}
+
+.record-meta {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+/* ---------- Fleet ---------- */
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tile {
+  position: relative;
+  cursor: help;
+}
+
+/* What the number means, shown under the tile it belongs to. */
+.tile-tip {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: default;
+}
+
+
+.fleet-intro {
+  max-width: 70ch;
+  margin: 0;
+}
+
+
+.th-tip {
+  padding-block: 5px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.tile-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: 550;
+}
+
+.tile-value {
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.tile-of {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.tile-warn {
+  background: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning-fg) 40%, transparent);
+}
+
+.tile-warn .tile-label,
+.tile-warn .tile-hint {
+  color: var(--warning-fg);
+}
+
+.tile-flag {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--warning-fg);
+  color: var(--warning-bg);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ScrollX: a box that scrolls sideways when its table is wider than it. The
+   body is the containing block of what it holds, so nothing in it (a
+   screen-reader-only heading, say) lands outside and widens the page. An edge
+   with more beyond it is shaded. */
+.scroll-x {
+  position: relative;
+}
+
+.scroll-x-body {
+  position: relative;
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.scroll-x-body:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.scroll-x::before,
+.scroll-x::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.scroll-x::before {
+  left: 0;
+  background: linear-gradient(to right, color-mix(in srgb, var(--text) 22%, transparent), transparent);
+}
+
+.scroll-x::after {
+  right: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--text) 22%, transparent), transparent);
+}
+
+.scroll-x-left::before,
+.scroll-x-right::after {
+  opacity: 1;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+  overflow-wrap: normal;
+}
+
+.table th,
+.table td {
+  padding: 9px 12px;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.table th.right,
+.table td.right {
+  text-align: right;
+}
+
+.table th {
+  border-bottom: 1px solid var(--border);
+}
+
+.table tbody tr + tr td {
+  border-top: 1px solid var(--border);
+}
+
+.table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+/* A retired agent's row: muted words rather than a faded row, so it still
+   reads (the stage badge says "Retired" as well). */
+.row-dim,
+.row-dim a:not(.icon-btn) {
+  color: var(--muted);
+}
+
+/* Padded to a 24px target; the margin takes the padding back out of the row. */
+.agent-link {
+  display: flex;
+  flex-direction: column;
+  margin-block: -3px;
+  padding-block: 3px;
+  line-height: 1.3;
+}
+
+.agent-layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .agent-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+@media (min-width: 640px) {
+  .tabs {
+    margin: 0;
+    padding: 0;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+  }
+}
+
+/* ---------- Agent name colours, overlaps ---------- */
+
+/* Each agent has its own hue (set inline as --agent-hue), shown as a dot
+   before its name; the name itself keeps the colour of its context (text, or
+   link). Coloured names were a rainbow of links, and half the hues were under
+   4.5:1 as text. The dot's lightness is the lowest at which all twelve hues
+   reach 3:1 on every surface (saturation and lightness per scheme are the
+   agent-dot-* tokens in theme.json); light-dark() follows the scheme the
+   person chose in the app, not only the device's. */
+/* The dot and its name never part across a line. */
+.agent-name {
+  white-space: nowrap;
+}
+
+.agent-name::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  vertical-align: 0.08em;
+  background: light-dark(
+    hsl(var(--agent-hue, 221) var(--agent-dot-light)),
+    hsl(var(--agent-hue, 221) var(--agent-dot-dark))
+  );
+}
+
+.overlaps {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--seg-warning);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.overlaps h4 {
+  margin: 0 0 6px;
+}
+
+.overlaps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- Files the agents produced ---------- */
+
+.file-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.file-record pre {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.supporting-files > summary {
+  color: var(--muted);
+  padding: 6px 2px;
+}
+
+.html-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(75vh, 900px);
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--preview-bg);
+}
+
+/* ---------- Artifact side panel ---------- */
+
+:root {
+  /* A third of the window, so the page beside it stays wide enough to use. */
+  --artifact-w: clamp(380px, 34vw, 720px);
+}
+
+button.sidebar-link,
+button.file-row {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.sidebar-link {
+  font-size: var(--fs-md);
+}
+
+.sidebar-artifact[aria-pressed="true"],
+.file-row[aria-pressed="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 650;
+}
+
+.artifact-kind {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+
+.file-row {
+  align-items: center;
+}
+
+/* Paths wrap after a "/" (see PathText); a single name too long for the
+   line is the only thing broken inside a word. */
+.file-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.file-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Narrow screens: the panel covers the page below the top bar. */
+.artifact-panel {
+  position: fixed;
+  /* Below the top bar (30), so the notifications and account menus that drop
+     down from it open over the panel; above everything in the page. */
+  z-index: 25;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  outline: none;
+}
+
+.artifact-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.artifact-title {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.artifact-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifact-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.artifact-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--surface);
+}
+
+.artifact-body iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--preview-bg);
+}
+
+.artifact-source {
+  flex: 1;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* Wide screens: the panel sits beside the page. The column and the footer keep
+   their left edge and give way on the right only, the empty space beside the
+   column first. */
+@media (min-width: 1100px) {
+  .artifact-panel {
+    left: auto;
+    width: var(--artifact-w);
+    box-shadow: none;
+  }
+
+  .app-with-artifact .main,
+  .app-with-artifact .content > .site-footer {
+    margin-right: var(--artifact-w);
+  }
+}
+
+/* The sidebar's right edge and the panel's left edge drag, where each is a
+   column beside the page (see ResizeHandle). */
+.resize-handle {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle-left {
+  left: -4px;
+}
+
+.resize-handle-right {
+  right: -5px;
+}
+
+.resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 3px;
+  background: transparent;
+  transition: background 0.12s;
+}
+
+.resize-handle:hover::after,
+.resize-handle:focus-visible::after,
+.resizing::after {
+  background: var(--accent);
+}
+
+.resize-handle:focus-visible {
+  outline: none;
+}
+
+@media (min-width: 960px) {
+  .resize-handle-right {
+    display: block;
+  }
+}
+
+@media (min-width: 1100px) {
+  .resize-handle-left {
+    display: block;
+  }
+}
+
+/* While dragging, a frame must not swallow the pointer. */
+.app:has(.resizing) iframe {
+  pointer-events: none;
+}
+
+/* ---------- Collapsible sidebar sections ---------- */
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-toggle:hover {
+  color: var(--text);
+}
+
+.section-chevron {
+  flex: none;
+  transition: transform 0.12s;
+}
+
+.section-toggle[aria-expanded="true"] .section-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-chevron,
+  .sidebar-fold {
+    transition: none;
+  }
+}
+
+/* ---------- Chat in the side panel ---------- */
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sidebar-chat[aria-pressed="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 650;
+}
+
+.ref {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mention-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Usage ---------- */
+
+.usage-chart {
+  padding: 14px 16px;
+}
+
+.usage-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 10px;
+}
+
+.usage-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.usage-readout strong {
+  font-size: var(--fs-lg);
+}
+
+.usage-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+}
+
+.usage-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  height: 180px;
+}
+
+/* Recessive grid: top, middle and baseline. */
+.usage-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 180px;
+  border-bottom: 1px solid var(--border-strong);
+  background:
+    linear-gradient(var(--border), var(--border)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat;
+}
+
+/* The button is the hit target, wider and taller than the bar it holds. */
+.usage-bar {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+.usage-bar > span {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+  opacity: 0.78;
+}
+
+.usage-bar-on {
+  background: var(--surface-2);
+}
+
+.usage-bar-on > span {
+  opacity: 1;
+}
+
+.usage-bar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.usage-dates {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+
+.usage-table-wrap {
+  padding: 0;
+}
+
+.usage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+
+.usage-table th,
+.usage-table td {
+  padding: 9px 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.usage-table thead th {
+  border-bottom: 1px solid var(--border);
+}
+
+.usage-table tbody tr + tr > * {
+  border-top: 1px solid var(--border);
+}
+
+.usage-table tbody th {
+  font-weight: 550;
+}
+
+.usage-table .num-col {
+  text-align: right;
+}
+
+.usage-share {
+  width: 22%;
+  min-width: 80px;
+  padding-left: 0 !important;
+}
+
+/* Narrow: a long name wraps and the share bar gives way, so Spend and Calls
+   are in view; the token columns are a scroll away (see ScrollX). */
+@container main (max-width: 640px) {
+  .usage-breakdown th,
+  .usage-breakdown td {
+    padding-inline: 10px;
+  }
+
+  .usage-breakdown tbody th {
+    min-width: 9em;
+    white-space: normal;
+  }
+
+  .usage-breakdown .usage-share {
+    display: none;
+  }
+}
+
+.usage-share-bar {
+  display: block;
+  height: 8px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+  opacity: 0.78;
+}
+
+/* ---------- Artifact folders in the sidebar ---------- */
+
+.tree-children {
+  margin: 0 0 0 13px;
+  padding: 0 0 0 6px;
+  border-left: 1px solid var(--border);
+  list-style: none;
+}
+
+.sidebar-folder {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sidebar-folder[aria-expanded="true"] .section-chevron {
+  transform: rotate(90deg);
+}
+
+.sidebar-folder .section-chevron {
+  width: 16px;
+}
+
+.settings-form {
+  max-width: 640px;
+}
+
+.user-panel a.btn {
+  text-align: center;
+}
+
+/* ---------- Ticket overview: what it needs now, then tasks ---------- */
+
+a.tab {
+  text-decoration: none;
+}
+
+a.tab:hover {
+  color: var(--text);
+}
+
+.tabs .tab {
+  flex: 0 0 auto;
+  padding-inline: 14px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+/* A titled section with nothing under its title is not shown at all. */
+.panel-optional:not(:has(> :nth-child(2))) {
+  display: none;
+}
+
+.now {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.now-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.now-flag {
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.now-flag-active {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+
+.now-flag-warning {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+}
+
+.now-flag-danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.now-flag-success {
+  background: var(--success-bg);
+  color: var(--success-fg);
+}
+
+.now-warning {
+  border-color: var(--seg-warning);
+}
+
+.now-danger {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
+
+.now-runs,
+.now-failures {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.now-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.now-run:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.now-run-what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.now-run-ticket::first-letter {
+  text-transform: uppercase;
+}
+
+.now-run > .muted:nth-child(2) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.now-run-time {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.now-run-go {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  color: var(--muted);
+  font-size: var(--fs-lg);
+}
+
+.now-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 4px;
+}
+
+.task-rollup {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.task-rollup-text {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+
+.task-rollup-text strong {
+  color: var(--text);
+}
+
+.task-rollup .danger {
+  color: var(--danger-fg);
+}
+
+.task-rollup .segbar {
+  flex: 1;
+  max-width: 280px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+}
+
+.task-row:hover {
+  text-decoration: none;
+}
+
+.task-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-row-fact {
+  flex: 0 1 auto;
+  max-width: 50%;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Narrow: the title keeps the line and wraps rather than being cut; what the
+   row says about the task ("@builder is implementing") drops under it when
+   the two do not fit side by side. */
+@container main (max-width: 640px) {
+  .task-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding-block: 9px;
+  }
+
+  .task-row-title {
+    flex: 1 1 55%;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .task-row-fact {
+    max-width: 100%;
+    margin-left: auto;
+  }
+}
+
+.task-row-active .task-row-title {
+  font-weight: 600;
+}
+
+.task-row-active .task-row-fact {
+  color: var(--active-fg);
+}
+
+.task-row-danger {
+  background: var(--danger-bg);
+}
+
+.task-row-danger .task-row-title {
+  font-weight: 650;
+}
+
+.task-row-danger .task-row-fact {
+  color: var(--danger-fg);
+  font-weight: 600;
+}
+
+.task-row-success .task-row-title {
+  color: var(--muted);
+}
+
+/* A section of the ticket the customer can fold away. */
+.fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+
+.fold[open] > summary {
+  margin-bottom: 12px;
+}
+
+/* The ticket's and the task's folded "Brief": its parts are spaced only while
+   it is open. (A column with a gap on the closed fold would leave the gap
+   under the heading, before content that is not shown.) */
+.brief-fold[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn-icon {
+  min-width: 40px;
+  padding-inline: 0;
+  justify-content: center;
+  font-size: var(--fs-lg);
+  line-height: 1;
+}
+
+.menu-wrap {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.menu-item:hover {
+  background: var(--surface-2);
+}
+
+.menu-item-danger {
+  color: var(--danger-fg);
+}
+
+/* ---------- Task page ---------- */
+
+.task-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.task-siblings {
+  display: flex;
+  gap: 16px;
+}
+
+.task-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 8px;
+}
+
+.task-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-runs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-run {
+  padding: 0;
+  overflow: hidden;
+}
+
+.task-run-open .task-run-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.task-run .run-detail {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The row above already names the run. */
+.task-run .run-detail-title {
+  visibility: hidden;
+  height: 0;
+}
+
+/* ---------- Sidebar: the open ticket's tasks ---------- */
+
+.sidebar-fold {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.12s;
+}
+
+.sidebar-fold-open {
+  transform: rotate(90deg);
+}
+
+.sidebar-tasks {
+  margin: 2px 0 6px 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+
+.sidebar-task {
+  min-height: 30px;
+  padding-block: 3px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.sidebar-task[aria-current="page"] {
+  color: var(--text);
+}
+
+.sidebar-task-key {
+  flex: none;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- Schedules ---------- */
+
+.request-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* A radio or checkbox drawn as a chip. The input lies over the chip, unseen,
+   and the chosen one carries a check mark as well as the tint. */
+.choice {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.choice > .choice-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-md);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.choice-input:hover + .choice-face {
+  background: var(--surface-2);
+}
+
+.choice-input:checked + .choice-face {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.choice-input:checked + .choice-face::before {
+  content: "✓";
+  color: var(--accent);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.choice-input:focus-visible + .choice-face {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Day chips: a comfortable touch target, 40px at least each way. */
+.choice-day .choice-face {
+  justify-content: center;
+  min-width: 48px;
+  min-height: 40px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+}
+
+.choices-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 8px;
+}
+
+.choice-card .choice-face {
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 32px 10px 12px;
+  border-radius: var(--radius-sm);
+  white-space: normal;
+}
+
+.choice-card .choice-input:checked + .choice-face::before {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* The two-way switch: Now | On a schedule. */
+.seg-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--field-border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.choice-seg .choice-face {
+  min-height: 32px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.choice-seg .choice-input:checked + .choice-face {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+
+.choice-seg .choice-input:checked + .choice-face::before {
+  color: inherit;
+}
+
+/* Form rows: the label above its controls, beside them when there is room. */
+.sched-set {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sched-row {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sched-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.sched-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+@container main (min-width: 640px) {
+  .sched-row {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .sched-label {
+    padding-top: 8px;
+  }
+}
+
+.sched-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.sched-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.sched-shortcuts .link-btn,
+.sched-inline .link-btn {
+  min-height: 32px;
+  padding: 4px 2px;
+}
+
+.sched-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sched-time > input[type="time"],
+.sched-inline > .sched-date {
+  width: auto;
+  min-width: 8em;
+  min-height: 40px;
+}
+
+.money {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.money > input[type="number"] {
+  width: 6.5em;
+}
+
+.check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.check-line > input[type="radio"],
+.check-line > input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.new-agent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+/* What the server makes of the days and times. */
+.sched-preview {
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-md);
+}
+
+.sched-preview-error {
+  color: var(--danger-fg);
+  font-weight: 600;
+}
+
+.sched-banner {
+  background: var(--active-bg);
+  color: var(--active-fg);
+  border-color: color-mix(in srgb, var(--active-fg) 25%, transparent);
+}
+
+.note a.btn:hover {
+  text-decoration: none;
+}
+
+/* Sidebar rows and the mark on tickets a schedule created. */
+.status-mark-on {
+  color: var(--seg-success);
+}
+
+.sidebar-when {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.sidebar-when-paused {
+  color: var(--warning-fg);
+  font-weight: 600;
+}
+
+.repeat-mark {
+  display: inline-flex;
+  margin-right: 3px;
+  vertical-align: -2px;
+  color: var(--muted);
+}
+
+.ticket-origin {
+  margin-top: 4px;
+}
+
+/* One schedule. */
+.sched-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.sched-summary {
+  margin-top: 4px;
+}
+
+.sched-next {
+  margin-top: 6px;
+}
+
+.sched-actions {
+  flex-wrap: wrap;
+}
+
+/* An empty status line takes no room, yet stays in place to be announced. */
+.sched-status:empty {
+  margin-top: -16px;
+}
+
+.sched-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+
+.tile-value-text {
+  padding: 5px 0 4px;
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.tile-value .muted {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* History and the all-projects list: a table, stacked rows when narrow. */
+.sched-table-wrap {
+  padding: 0;
+}
+
+.sched-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+
+.sched-table th,
+.sched-table td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sched-table thead th {
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.sched-table tbody tr + tr > * {
+  border-top: 1px solid var(--border);
+}
+
+.sched-table tbody th {
+  font-weight: 550;
+}
+
+.sched-table .num-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sched-nowrap {
+  white-space: nowrap;
+}
+
+.sched-detail {
+  min-width: 14em;
+}
+
+.sched-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 9em;
+}
+
+.sched-project {
+  color: inherit;
+}
+
+.sched-more {
+  align-self: flex-start;
+  min-height: 32px;
+}
+
+@container main (max-width: 639px) {
+  .sched-table,
+  .sched-table tbody,
+  .sched-table tbody tr,
+  .sched-table tbody th,
+  .sched-table tbody td {
+    display: block;
+  }
+
+  /* The column headings stay for screen readers; each cell shows its own. */
+  .sched-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sched-table tbody tr {
+    padding: 12px 14px;
+  }
+
+  .sched-table tbody tr + tr {
+    border-top: 1px solid var(--border);
+  }
+
+  .sched-table tbody tr + tr > * {
+    border-top: 0;
+  }
+
+  /* The label floats in the cell's left padding and the cell contains it,
+     so a label that wraps ("What happened") makes its row taller instead of
+     running into the next one. */
+  .sched-table tbody th,
+  .sched-table tbody td {
+    display: flow-root;
+    min-width: 0;
+    min-height: 1.5em;
+    padding: 0 0 0 6.6rem;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .sched-table tbody tr > * + * {
+    margin-top: 7px;
+  }
+
+  .sched-table tbody [data-label]::before {
+    content: attr(data-label);
+    float: left;
+    box-sizing: border-box;
+    width: 6.6rem;
+    margin-left: -6.6rem;
+    padding: 1px 0.6rem 0 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .sched-table tbody .num-col {
+    text-align: left;
+  }
+
+  .sched-table .sched-detail,
+  .sched-table .sched-name {
+    min-width: 0;
+  }
+}
+
+/* ---------- Briefs ---------- */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brief-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.brief-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.brief-file {
+  gap: 6px;
+  color: var(--text);
+}
+
+.chip-x {
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip-x:hover {
+  color: var(--danger-fg);
+}
+
+.disclosure-plain > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  margin-bottom: 6px;
+  padding-block: 1px;
+}
+
+.disclosure-plain[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.briefs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.brief-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brief-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brief-title-row h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.brief-working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.brief-review,
+.brief-backlog,
+.brief-failed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.brief-notes {
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.brief-notes h4 {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+}
+
+.brief-notes ul {
+  list-style: disc;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brief-notes p {
+  margin: 6px 0 0;
+}
+
+.proposal {
+  align-items: flex-start;
+}
+
+.proposal-dropped .proposal-title,
+.proposal-dropped .proposal-key {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.proposal-order {
+  display: flex;
+  flex-direction: column;
+  margin: -4px 0;
+}
+
+.proposal-order .btn-small {
+  min-height: 22px;
+  padding: 0 6px;
+}
+
+.proposal-key {
+  min-width: 2.4em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.proposal-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.proposal-title {
+  font-weight: 600;
+}
+
+.proposal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.proposal-request > summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.proposal-request .prose {
+  margin-top: 4px;
+}
+
+.proposal-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.proposal-editor {
+  flex: 1;
+}
+
+.proposal-after {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.brief-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.brief-source > summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.brief-source .prose {
+  margin-top: 6px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.brief-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .proposal {
+    flex-wrap: wrap;
+  }
+
+  .proposal-side {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+/* Tutorials */
+.tutorial-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tutorial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tutorial-card h2 {
+  font-size: var(--fs-base);
+}
+
+.tutorial-card p {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.tutorial-num {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.tutorial {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 72ch;
+}
+
+/* Section links stop the heading clear of the sticky top bar. */
+.prose.tutorial-body h4 {
+  scroll-margin-top: calc(var(--topbar-h) + env(safe-area-inset-top) + 16px);
+}
+
+/* Prose headings start small for cards; a tutorial is a page of its own. */
+.prose.tutorial-body {
+  line-height: 1.6;
+}
+
+.prose.tutorial-body h4 {
+  margin-top: 1.4em;
+  font-size: var(--fs-lg);
+}
+
+.tutorial-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* The list of all tutorials, in the sidebar while a tutorial page is open. */
+.tutorial-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Plain titles in a quiet colour; the open one is a soft pill in bold, as in
+   documentation sites such as Docker's. */
+.tutorial-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tutorial-nav-row > .tutorial-nav-link {
+  flex: 1;
+  min-width: 0;
+}
+
+.tutorial-nav-link {
+  display: block;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--fs-md);
+  line-height: 1.35;
+}
+
+/* In line with the menu above it. */
+.sidebar .tutorial-nav-row > .tutorial-nav-link {
+  padding-left: 8px;
+}
+
+.tutorial-nav-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.tutorial-nav-link[aria-current="page"] {
+  color: var(--text);
+  background: var(--accent-soft);
+  font-weight: 650;
+}
+
+/* The arrow that opens a tutorial's sections: a square target at least 32px. */
+.tutorial-nav-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tutorial-nav-toggle:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.tutorial-nav-toggle[aria-expanded="true"] .section-chevron {
+  transform: rotate(90deg);
+}
+
+/* A tutorial's sections hang off a thin line; the one being read is marked
+   on that line and in the text colour, so not by colour alone. */
+.tutorial-nav-sections {
+  list-style: none;
+  margin: 2px 0 6px 14px;
+  padding: 0;
+  border-left: 1px solid var(--border);
+}
+
+.tutorial-nav-section {
+  padding: 5px 10px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: var(--fs-sm);
+}
+
+.tutorial-nav-section[aria-current="location"] {
+  color: var(--text);
+  background: none;
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* ---------- Schedule: the sites it may reach ---------- */
+
+.sched-sites-title {
+  margin: 14px 0 6px;
+  font-size: var(--fs-md);
+}
+
+.sched-sites {
+  margin-bottom: 10px;
+}
+
+.sched-sites .chip {
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Fleet: the agent registry on a narrow screen ---------- */
+
+/* Columns that matter less give way on a phone, and each agent becomes a
+   block of two lines: name, cost and the edit pencil, with the stage under the
+   name. Nothing scrolls sideways. The agent page has the rest. */
+@container main (max-width: 640px) {
+  .table .col-wide {
+    display: none;
+  }
+
+  .table-stack,
+  .table-stack tbody {
+    display: block;
+  }
+
+  /* The column headings stay for screen readers. */
+  .table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-stack tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "agent cost edit"
+      "stage stage edit";
+    align-items: center;
+    gap: 5px 10px;
+    padding: 9px 4px 10px 12px;
+  }
+
+  .table-stack tbody tr + tr {
+    border-top: 1px solid var(--border);
+  }
+
+  .table-stack tbody tr td,
+  .table-stack tbody tr + tr td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .table-stack tbody .col-agent {
+    grid-area: agent;
+    overflow-wrap: anywhere;
+  }
+
+  .table-stack tbody .col-stage {
+    grid-area: stage;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .table-stack tbody .col-stage .badge + .tag {
+    margin-left: 0;
+  }
+
+  .table-stack tbody .col-cost {
+    grid-area: cost;
+    white-space: nowrap;
+  }
+
+  .table-stack tbody .col-cost::before {
+    content: attr(data-label);
+    margin-right: 6px;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .table-stack tbody .col-edit {
+    grid-area: edit;
+    width: auto;
+  }
+}
+
+.table td .field-hint {
+  font-family: var(--font);
+}
+
+.table .col-edit {
+  width: 1%;
+  padding-block: 2px;
+}
+
+.table .col-edit .icon-btn {
+  color: var(--muted);
+}
+
+/* "Review due" beside a stage badge. */
+.table td .badge + .tag {
+  margin-left: 6px;
+}
+
+/* ---------- Ticket: a scheduled run's instructions, folded ---------- */
+
+.brief-instructions {
+  margin: 12px 0 4px;
+}
+
+.brief-instructions > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+
+.brief-instructions[open] > summary {
+  margin-bottom: 6px;
+}
+
+/* ---------- Project memory: long entries folded to two lines ---------- */
+
+.memory-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ---------- InfoTip: a section's explanation behind a "?" ---------- */
+
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+/* The button is 24px, the smallest comfortable target; the circle drawn in
+   it is 20px, and the margin keeps the layout at those 20px. */
+.info-tip-btn {
+  position: relative;
+  z-index: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  line-height: 1;
+}
+
+.info-tip-btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border: 1px solid var(--field-border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.info-tip-btn:hover,
+.info-tip-btn[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.info-tip-btn:hover::before,
+.info-tip-btn[aria-expanded="true"]::before {
+  border-color: var(--accent);
+}
+
+/* A larger target still for fingers: 44px. */
+.info-tip-btn::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+.info-tip-pop {
+  font-family: var(--font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- Why a form cannot be sent yet (useMissing) ---------- */
+
+.form-missing {
+  color: var(--danger-fg);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.form-missing-mark {
+  margin-right: 4px;
+  vertical-align: -2px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+/* Under the field it is about, where the button is far away. */
+.form-missing-field {
+  display: block;
+}
+
+.form > .form-missing-field {
+  margin-top: -8px;
+}
+
+.form-missing-field:empty {
+  display: none;
+}
+
+/* ---------- Confirmation dialog (useConfirm) ---------- */
+
+.confirm {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+
+.confirm::backdrop {
+  background: var(--backdrop);
+}
+
+.confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.confirm-box p {
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .confirm-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .confirm-actions .btn {
+    justify-content: center;
+    min-height: 44px;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confirm[open] {
+    animation: confirm-in 120ms ease-out;
+  }
+}
+
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The figure over the highest day and today. Centred over its bar but kept
+   inside the chart at either end. */
+.usage-bar-label {
+  position: absolute;
+  left: 50%;
+  margin-bottom: 3px;
+  transform: translateX(-50%);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: 650;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.usage-bar:last-child .usage-bar-label {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.usage-bar:first-child .usage-bar-label {
+  left: 0;
+  transform: none;
+}
+
+/* ---------- Fleet: what leads, and the health row ---------- */
+
+/* Spend and what is running lead; the health figures sit in a compact row
+   under them. Both keep to a block a glance can take in, not the page width. */
+.tiles-lead,
+.tiles-health {
+  max-width: 780px;
+}
+
+.tiles-lead {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+}
+
+.tiles-health {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+}
+
+.tiles-health .tile {
+  padding: 10px 12px;
+}
+
+.tiles-health .tile-value {
+  font-size: var(--fs-lg);
+}
+
+/* No runs in the last day: one quiet tile instead of a row of zeros. */
+.tile-quiet .tile-value {
+  font-size: var(--fs-base);
+}
+
+/* ---------- Empty states inside a section line up with its content ---------- */
+
+.section .state-empty {
+  padding-inline: 0;
+  text-align: left;
+}
+
+/* What a new password needs, ticked off while it is typed. */
+.password-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -4px;
+}
+
+.password-rules ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.password-rules li.met {
+  color: var(--success-fg);
+}
