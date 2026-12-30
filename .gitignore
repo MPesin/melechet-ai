@@ -1,6 +1,8 @@
 # Secrets and machine-specific files
 .env
 caddy-local-ca.crt
+# A Caddy configuration of your own, chosen with CADDYFILE in .env
+Caddyfile.tailscale
 # Backups and keys brought from another server to restore here
 migrate/
 # Editor settings
