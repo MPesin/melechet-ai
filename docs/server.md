@@ -53,7 +53,8 @@ accounts with an email address, which needs an email service (`SMTP_*` in
 
 ## Settings for a server
 
-These are not in `.env` to begin with. Add the lines you need, then run
+These are in `.env` as comments, under "Optional" (in an older `.env`, add
+the lines). Remove the `#` from the ones you need, then run
 `docker compose up -d`.
 
 ### A public address
